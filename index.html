@@ -108,19 +108,8 @@
       margin-bottom: 12px;
       flex-wrap: wrap;
     }
-    .setting-card {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    .setting-title {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--sub-text);
-      margin-bottom: 10px;
-    }
+    .setting-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .setting-title { font-size: 0.85rem; font-weight: 700; color: var(--sub-text); margin-bottom: 10px; }
     .level-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .level-group label { font-size: 0.82rem; font-weight: 700; color: var(--sub-text); }
     .lvl-filter-btn, .qcount-btn, .speed-btn {
@@ -133,11 +122,7 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .lvl-filter-btn.active, .qcount-btn.active, .speed-btn.active {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
-    }
+    .lvl-filter-btn.active, .qcount-btn.active, .speed-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
     .status-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     .mode-badge { background: #dbeafe; color: var(--primary); font-weight: 700; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; }
     .mode-badge.review { background: var(--wrong-bg); color: var(--wrong-border); }
@@ -195,11 +180,20 @@
     .outline-btn, .danger-outline-btn { padding: 8px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; cursor: pointer; background: #ffffff; text-align: left; }
     .outline-btn { border: 1px solid var(--primary); color: var(--primary); }
     .danger-outline-btn { border: 1px solid #dc2626; color: #dc2626; }
-    .table-wrapper { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 8px; }
-    .word-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    .word-table th, .word-table td { padding: 10px 8px; text-align: left; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
-    .word-table th { background: #f8fafc; font-weight: 700; color: var(--sub-text); }
-    .row-check { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; }
+    .row-check { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0; }
+    .select-all-bar { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; font-weight: 700; color: var(--sub-text); margin-bottom: 10px; padding: 0 4px; }
+    .word-card-list { display: flex; flex-direction: column; gap: 10px; }
+    .word-card-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; }
+    .word-card-body { flex: 1; min-width: 0; }
+    .word-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 4px; }
+    .word-card-ans { font-size: 1.05rem; font-weight: 800; color: var(--text); word-break: break-word; }
+    .word-card-badges { display: flex; gap: 4px; flex-shrink: 0; }
+    .word-card-meaning { font-size: 0.92rem; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
+    .word-card-en { font-size: 0.84rem; color: var(--sub-text); line-height: 1.45; margin-bottom: 2px; }
+    .word-card-jp { font-size: 0.82rem; color: #64748b; line-height: 1.45; margin-bottom: 8px; }
+    .mode-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+    .mode-chip { font-size: 0.7rem; font-weight: 700; padding: 2px 6px; border-radius: 999px; background: #f1f5f9; color: #94a3b8; border: 1px solid #e2e8f0; }
+    .mode-chip.done { background: var(--correct-bg); color: var(--correct-text); border-color: #86efac; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -207,8 +201,8 @@
 <div class="container">
   <nav class="nav-tabs">
     <button id="tab-quiz" class="tab-btn active" onclick="switchTab('quiz')">📝 学習</button>
-    <button id="tab-add" class="tab-btn" onclick="switchTab('add')">➕ 登録</button>
     <button id="tab-list" class="tab-btn" onclick="switchTab('list')">📚 一覧 (<span id="total-badge">0</span>)</button>
+    <button id="tab-add" class="tab-btn" onclick="switchTab('add')">➕ 登録</button>
     <button id="tab-settings" class="tab-btn" onclick="switchTab('settings')">⚙ 設定</button>
     <button id="tab-reset" class="tab-btn" onclick="switchTab('reset')">🔄 リセット</button>
   </nav>
@@ -306,6 +300,34 @@
       </button>
     </div>
   </section>
+  <section id="view-list" class="view-section hidden">
+    <div class="list-header">
+      <h2>登録単語一覧</h2>
+      <div class="list-actions">
+        <button class="outline-btn" onclick="exportCsv()">CSV書き出し</button>
+        <button class="danger-outline-btn" onclick="deleteSelectedWords()">選択削除 (<span id="selected-count">0</span>)</button>
+      </div>
+    </div>
+
+    <div class="control-bar">
+      <div class="level-group">
+        <label>絞り込み：</label>
+        <button class="lvl-filter-btn" data-list-lvl="600" onclick="filterList('600')">600</button>
+        <button class="lvl-filter-btn" data-list-lvl="730" onclick="filterList('730')">730</button>
+        <button class="lvl-filter-btn" data-list-lvl="860" onclick="filterList('860')">860</button>
+        <button class="lvl-filter-btn" data-list-lvl="990" onclick="filterList('990')">990</button>
+        <button class="lvl-filter-btn active" data-list-lvl="ALL" onclick="filterList('ALL')">すべて</button>
+      </div>
+    </div>
+
+    <label class="select-all-bar">
+      <input type="checkbox" id="check-all-words" class="row-check" onchange="toggleAllWordChecks(this.checked)">
+      表示中の単語をすべて選択
+    </label>
+
+    <div id="word-card-list" class="word-card-list"></div>
+  </section>
+
   <section id="view-add" class="view-section hidden">
     <div class="form-section">
       <h2>1問ずつ単語を登録</h2>
@@ -363,50 +385,15 @@
     </div>
   </section>
 
-  <section id="view-list" class="view-section hidden">
-    <div class="list-header">
-      <h2>登録単語一覧</h2>
-      <div class="list-actions">
-        <button class="outline-btn" onclick="exportCsv()">CSV書き出し</button>
-        <button class="danger-outline-btn" onclick="deleteSelectedWords()">選択削除 (<span id="selected-count">0</span>)</button>
-      </div>
-    </div>
-
-    <div class="control-bar">
-      <div class="level-group">
-        <label>絞り込み：</label>
-        <button class="lvl-filter-btn active" data-list-lvl="ALL" onclick="filterList('ALL')">すべて</button>
-        <button class="lvl-filter-btn" data-list-lvl="600" onclick="filterList('600')">600</button>
-        <button class="lvl-filter-btn" data-list-lvl="730" onclick="filterList('730')">730</button>
-        <button class="lvl-filter-btn" data-list-lvl="860" onclick="filterList('860')">860</button>
-        <button class="lvl-filter-btn" data-list-lvl="990" onclick="filterList('990')">990</button>
-      </div>
-    </div>
-
-    <div class="table-wrapper">
-      <table class="word-table">
-        <thead>
-          <tr>
-            <th style="width:36px;"><input type="checkbox" id="check-all-words" class="row-check" onchange="toggleAllWordChecks(this.checked)"></th>
-            <th>習得</th>
-            <th>Lv / 品詞</th>
-            <th>単語・意味 / 例文</th>
-          </tr>
-        </thead>
-        <tbody id="word-table-body"></tbody>
-      </table>
-    </div>
-  </section>
-
   <section id="view-settings" class="view-section hidden">
     <div class="setting-card">
       <div class="setting-title">出題レベル</div>
       <div class="level-group">
-        <button class="lvl-filter-btn active" data-lvl="ALL" onclick="selectLevel('ALL')">全レベル</button>
         <button class="lvl-filter-btn" data-lvl="600" onclick="selectLevel('600')">600</button>
         <button class="lvl-filter-btn" data-lvl="730" onclick="selectLevel('730')">730</button>
         <button class="lvl-filter-btn" data-lvl="860" onclick="selectLevel('860')">860</button>
         <button class="lvl-filter-btn" data-lvl="990" onclick="selectLevel('990')">990</button>
+        <button class="lvl-filter-btn active" data-lvl="ALL" onclick="selectLevel('ALL')">全レベル</button>
       </div>
     </div>
 
@@ -572,6 +559,7 @@
     document.querySelectorAll(".qcount-btn").forEach(btn => {
       btn.classList.toggle("active", parseInt(btn.dataset.qcount, 10) === cnt);
     });
+    updateStats();
   }
 
   function updateStats() {
@@ -602,7 +590,7 @@
 
   function switchTab(tabName) {
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-    ["quiz", "add", "list", "settings", "reset"].forEach(name => {
+    ["quiz", "list", "add", "settings", "reset"].forEach(name => {
       document.getElementById(`tab-${name}`).classList.toggle("active", name === tabName);
       document.getElementById(`view-${name}`).classList.toggle("hidden", name !== tabName);
     });
@@ -832,6 +820,17 @@
     document.getElementById("next-set-btn").classList.toggle("hidden", !hasNext);
   }
 
+  function makeWordKey(item) {
+    return [
+      item.level.trim(),
+      item.pos.trim(),
+      item.ans.trim().toLowerCase(),
+      item.meaning.trim(),
+      item.jp.trim(),
+      item.en.trim()
+    ].join("\u0000");
+  }
+
   function addSingleWord() {
     const level = document.getElementById("input-level").value;
     const pos = document.getElementById("input-pos").value;
@@ -850,8 +849,15 @@
     }
 
     const words = getWords();
+    const entry = { level, pos, ans, meaning, jp, en };
+    const keySet = new Set(words.map(makeWordKey));
+    if (keySet.has(makeWordKey(entry))) {
+      alert("同じ内容の単語がすでに登録されています。");
+      return;
+    }
+
     const nextId = words.length > 0 ? Math.max(...words.map(w => w.id)) + 1 : 1;
-    words.push({ id: nextId, level, pos, ans, meaning, jp, en });
+    words.push({ id: nextId, ...entry });
     saveWords(words);
 
     document.getElementById("input-ans").value = "";
@@ -867,8 +873,10 @@
 
     const lines = raw.split(/\r?\n/);
     const words = getWords();
+    const keySet = new Set(words.map(makeWordKey));
     let nextId = words.length > 0 ? Math.max(...words.map(w => w.id)) + 1 : 1;
     let addedCount = 0;
+    let skippedCount = 0;
 
     lines.forEach(line => {
       if (!line.trim()) return;
@@ -876,20 +884,27 @@
       if (parts.length >= 6) {
         const [level, pos, ans, meaning, jp, en] = parts.map(s => s.trim());
         if (["600", "730", "860", "990"].includes(level) && pos && ans && meaning && jp && /_{3,}/.test(en)) {
-          words.push({ id: nextId++, level, pos, ans, meaning, jp, en });
+          const entry = { level, pos, ans, meaning, jp, en };
+          const key = makeWordKey(entry);
+          if (keySet.has(key)) {
+            skippedCount++;
+            return;
+          }
+          keySet.add(key);
+          words.push({ id: nextId++, ...entry });
           addedCount++;
         }
       }
     });
 
-    if (addedCount === 0) {
+    if (addedCount === 0 && skippedCount === 0) {
       alert("登録できる行がありませんでした。\n書式：レベル,品詞,正解単語,単語の意味,例文の日本語訳,英文(___) を確認してください。");
       return;
     }
 
     saveWords(words);
     document.getElementById("input-csv").value = "";
-    alert(`${addedCount} 件の単語を一括登録しました！`);
+    alert(`${addedCount} 件を登録しました（重複スキップ: ${skippedCount} 件）。`);
   }
 
   function filterList(lvl) {
@@ -903,41 +918,46 @@
   function renderWordTable() {
     const allWords = getWords();
     const filtered = selectedListLevel === "ALL" ? allWords : allWords.filter(w => w.level === selectedListLevel);
-    const d1 = getDoneIds("fill4");
-    const d2 = getDoneIds("flash");
-    const d3 = getDoneIds("word2jp");
-    const d4 = getDoneIds("word2jp_flash");
-    const d5 = getDoneIds("jp2word");
-    const d6 = getDoneIds("jp2word_flash");
+    const doneSets = [
+      getDoneIds("fill4"),
+      getDoneIds("flash"),
+      getDoneIds("word2jp"),
+      getDoneIds("word2jp_flash"),
+      getDoneIds("jp2word"),
+      getDoneIds("jp2word_flash")
+    ];
+    const nums = ["①", "②", "③", "④", "⑤", "⑥"];
 
-    const tbody = document.getElementById("word-table-body");
-    tbody.innerHTML = "";
+    const listEl = document.getElementById("word-card-list");
+    listEl.innerHTML = "";
     const masterCheck = document.getElementById("check-all-words");
     if (masterCheck) masterCheck.checked = false;
 
     filtered.forEach(w => {
-      const m1 = d1.includes(w.id) ? "✔" : "・";
-      const m2 = d2.includes(w.id) ? "✔" : "・";
-      const m3 = d3.includes(w.id) ? "✔" : "・";
-      const m4 = d4.includes(w.id) ? "✔" : "・";
-      const m5 = d5.includes(w.id) ? "✔" : "・";
-      const m6 = d6.includes(w.id) ? "✔" : "・";
+      const chips = doneSets.map((set, i) => {
+        const done = set.includes(w.id);
+        return `<span class="mode-chip${done ? " done" : ""}">${nums[i]}${done ? "済" : ""}</span>`;
+      }).join("");
 
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td><input type="checkbox" class="row-check word-item-check" value="${w.id}" onchange="updateSelectedCount()"></td>
-        <td style="font-weight:bold; color:#16a34a; white-space:nowrap;">①${m1} ②${m2} ③${m3}<br>④${m4} ⑤${m5} ⑥${m6}</td>
-        <td>
-          <span class="lvl-badge lvl-${w.level}">${w.level}点</span><br>
-          <span class="pos-badge" style="display:inline-block; margin-top:4px;">${w.pos}</span>
-        </td>
-        <td>
-          <strong>${w.ans}</strong>（${w.meaning}）<br>
-          <small style="color:#475569;">${w.en}</small><br>
-          <small style="color:#64748b;">${w.jp}</small>
-        </td>
+      const card = document.createElement("div");
+      card.className = "word-card-item";
+      card.innerHTML = `
+        <input type="checkbox" class="row-check word-item-check" value="${w.id}" onchange="updateSelectedCount()">
+        <div class="word-card-body">
+          <div class="word-card-top">
+            <div class="word-card-ans">${w.ans}</div>
+            <div class="word-card-badges">
+              <span class="lvl-badge lvl-${w.level}">${w.level}点</span>
+              <span class="pos-badge">${w.pos}</span>
+            </div>
+          </div>
+          <div class="word-card-meaning">${w.meaning}</div>
+          <div class="word-card-en">${w.en}</div>
+          <div class="word-card-jp">${w.jp}</div>
+          <div class="mode-chips">${chips}</div>
+        </div>
       `;
-      tbody.appendChild(tr);
+      listEl.appendChild(card);
     });
     updateSelectedCount();
   }
