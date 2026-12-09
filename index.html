@@ -294,10 +294,16 @@
     <div id="complete-box" class="complete-box hidden">
       <h2 id="complete-title">セット完了！</h2>
       <p id="complete-desc"></p>
-      <button id="next-set-btn" class="primary-btn" onclick="startQuiz()">
-        次のセットに挑戦する
-      </button>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <button id="review-wrong-btn" class="secondary-btn hidden" onclick="startWrongReview()">
+          間違えた問題を復習する
+        </button>
+        <button id="next-set-btn" class="primary-btn" onclick="startQuiz()">
+          次のセットに挑戦する
+        </button>
+      </div>
     </div>
+
   </section>
   <section id="view-list" class="view-section hidden">
     <div class="list-header">
@@ -804,36 +810,57 @@
     }
     nextQuestion();
   }
+
   function nextQuestion() {
     currentIndex++;
     if (currentIndex < currentQueue.length) {
       renderQuestion();
-    } else if (wrongList.length > 0) {
-      currentQueue = shuffle(wrongList);
-      wrongList = [];
-      currentIndex = 0;
-      setModeBadge(true);
-      renderQuestion();
-    } else {
-      const allWords = getWords();
-      const targetWords = selectedQuizLevel === "ALL" ? allWords : allWords.filter(w => w.level === selectedQuizLevel);
-      const doneIds = getDoneIds(currentStudyMode);
-      const remaining = targetWords.filter(w => !doneIds.includes(w.id)).length;
+      return;
+    }
 
-      if (remaining === 0) {
-        showCompleteScreen("コンプリート！", "選択中のレベル・モードの単語をすべて習得しました！", false);
-      } else {
-        showCompleteScreen("セットクリア！", `間違えた問題も含めすべて習得しました。このレベルの残り未習得単語は ${remaining} 語です。`, true);
-      }
+    const allWords = getWords();
+    const targetWords = selectedQuizLevel === "ALL" ? allWords : allWords.filter(w => w.level === selectedQuizLevel);
+    const doneIds = getDoneIds(currentStudyMode);
+    const remaining = targetWords.filter(w => !doneIds.includes(w.id)).length;
+    const wrongCount = wrongList.length;
+
+    if (wrongCount > 0) {
+      showCompleteScreen(
+        "セット終了！",
+        `間違えた問題が ${wrongCount} 問あります。このまま復習するか、次のセットへ進めます（残り未習得: ${remaining} 語）。`,
+        remaining > 0,
+        wrongCount
+      );
+    } else if (remaining === 0) {
+      showCompleteScreen("コンプリート！", "選択中のレベル・モードの単語をすべて習得しました！", false, 0);
+    } else {
+      showCompleteScreen("セットクリア！", `全問正解です。このレベルの残り未習得単語は ${remaining} 語です。`, true, 0);
     }
   }
 
-  function showCompleteScreen(title, desc, hasNext) {
+  function startWrongReview() {
+    if (wrongList.length === 0) return startQuiz();
+    currentQueue = shuffle(wrongList);
+    wrongList = [];
+    currentIndex = 0;
+    setModeBadge(true);
+    document.getElementById("quiz-box").classList.remove("hidden");
+    document.getElementById("complete-box").classList.add("hidden");
+    renderQuestion();
+  }
+
+  function showCompleteScreen(title, desc, hasNext, wrongCount = 0) {
     document.getElementById("quiz-box").classList.add("hidden");
     document.getElementById("complete-box").classList.remove("hidden");
     document.getElementById("complete-title").textContent = title;
     document.getElementById("complete-desc").textContent = desc;
     document.getElementById("next-set-btn").classList.toggle("hidden", !hasNext);
+
+    const reviewBtn = document.getElementById("review-wrong-btn");
+    reviewBtn.classList.toggle("hidden", wrongCount === 0);
+    if (wrongCount > 0) {
+      reviewBtn.textContent = `間違えた ${wrongCount} 問を復習する`;
+    }
   }
 
   function makeWordKey(item) {
