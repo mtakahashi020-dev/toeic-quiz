@@ -317,15 +317,15 @@
       </div>
     </div>
 
-    <div class="control-bar">
-      <div class="level-group">
-        <label>絞り込み：</label>
-        <button class="lvl-filter-btn" data-list-lvl="600" onclick="filterList('600')">600</button>
-        <button class="lvl-filter-btn" data-list-lvl="730" onclick="filterList('730')">730</button>
-        <button class="lvl-filter-btn" data-list-lvl="860" onclick="filterList('860')">860</button>
-        <button class="lvl-filter-btn" data-list-lvl="990" onclick="filterList('990')">990</button>
-        <button class="lvl-filter-btn active" data-list-lvl="ALL" onclick="filterList('ALL')">すべて</button>
-      </div>
+    <div class="category-bar">
+      <label for="list-level-select">絞り込み</label>
+      <select id="list-level-select" class="category-select" onchange="filterList(this.value)">
+        <option value="600">600点</option>
+        <option value="730">730点</option>
+        <option value="860">860点</option>
+        <option value="990">990点</option>
+        <option value="ALL" selected>すべて</option>
+      </select>
     </div>
 
     <input
@@ -970,9 +970,8 @@
 
   function filterList(lvl) {
     selectedListLevel = lvl;
-    document.querySelectorAll("[data-list-lvl]").forEach(btn => {
-      btn.classList.toggle("active", btn.dataset.listLvl === lvl);
-    });
+    const sel = document.getElementById("list-level-select");
+    if (sel) sel.value = lvl;
     renderWordTable(true);
   }
 
