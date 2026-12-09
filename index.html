@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TOEIC 990 語彙マスター Pro（6モード対応）</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-hover: #1d4ed8;
+      --secondary: #0f766e;
+      --secondary-hover: #115e59;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --sub-text: #475569;
+      --border: #cbd5e1;
+      --correct-bg: #dcfce7;
+      --correct-border: #16a34a;
+      --correct-text: #14532d;
+      --wrong-bg: #fee2e2;
+      --wrong-border: #dc2626;
+      --wrong-text: #7f1d1d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 28px 16px;
+    }
+    .container {
+      background: var(--card);
+      width: 100%;
+      max-width: 820px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+      padding: 26px 30px;
+      border: 1px solid #e2e8f0;
+    }
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 10px 16px;
+      border: none;
+      background: #f1f5f9;
+      color: var(--sub-text);
+      font-size: 0.92rem;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover { background: #e2e8f0; color: var(--text); }
+    .tab-btn.active { background: var(--primary); color: #ffffff; }
+    .study-mode-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 640px) { .study-mode-bar { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 420px) { .study-mode-bar { grid-template-columns: 1fr; } }
+    .smode-btn {
+      padding: 10px 10px;
+      border: 2px solid var(--border);
+      background: #ffffff;
+      color: var(--sub-text);
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+    }
+    .smode-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .smode-btn.active { background: #eff6ff; border-color: var(--primary); color: var(--primary); }
+    .control-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #f8fafc;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .level-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .level-group label { font-size: 0.82rem; font-weight: 700; color: var(--sub-text); }
+    .lvl-filter-btn, .qcount-btn {
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lvl-filter-btn.active, .qcount-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    .speed-group { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+    .speed-btn {
+      background: #ffffff;
+      border: none;
+      border-right: 1px solid var(--border);
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--sub-text);
+      cursor: pointer;
+    }
+    .speed-btn:last-child { border-right: none; }
+    .speed-btn.active { background: var(--primary); color: #ffffff; }
+    .status-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .mode-badge { background: #dbeafe; color: var(--primary); font-weight: 700; padding: 5px 12px; border-radius: 999px; font-size: 0.85rem; }
+    .mode-badge.review { background: var(--wrong-bg); color: var(--wrong-border); }
+    .progress-stats { font-size: 0.92rem; font-weight: 700; color: var(--sub-text); }
+    .question-header { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .q-counter { font-size: 0.9rem; font-weight: 700; color: var(--sub-text); }
+    .pos-badge { background: #e2e8f0; color: #334155; font-size: 0.8rem; font-weight: 700; padding: 3px 10px; border-radius: 6px; }
+    .lvl-badge { font-size: 0.8rem; font-weight: 700; padding: 3px 10px; border-radius: 6px; color: #ffffff; }
+    .lvl-600 { background: #16a34a; }
+    .lvl-730 { background: #0284c7; }
+    .lvl-860 { background: #7c3aed; }
+    .lvl-990 { background: #be123c; }
+    .question-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+    .jp-sentence { font-size: 1.05rem; color: var(--sub-text); margin-bottom: 14px; line-height: 1.6; }
+    .en-sentence { font-size: 1.4rem; font-weight: 700; color: var(--text); line-height: 1.5; }
+    .single-word-title { font-size: 1.85rem; font-weight: 800; color: var(--primary); letter-spacing: 0.5px; line-height: 1.4; }
+    .blank-space { display: inline-block; min-width: 120px; border-bottom: 3px solid var(--primary); color: var(--primary); text-align: center; padding: 0 10px; margin: 0 4px; }
+    .flash-answer-box { margin-top: 18px; padding: 18px; background: #eff6ff; border: 2px solid #93c5fd; border-radius: 10px; text-align: center; }
+    .flash-word-btn { background: #ffffff; border: 2px solid var(--primary); color: var(--primary); font-size: 1.4rem; font-weight: 800; padding: 10px 24px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all 0.15s; }
+    .flash-word-btn:hover { background: var(--primary); color: #ffffff; }
+    .flash-meaning { font-size: 1.05rem; color: var(--text); margin-top: 10px; font-weight: 700; }
+    .flash-judge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .btn-forgot { padding: 16px; background: #fee2e2; border: 2px solid #dc2626; color: #991b1b; border-radius: 10px; font-size: 1.1rem; font-weight: 700; cursor: pointer; }
+    .btn-forgot:hover { background: #fecaca; }
+    .btn-remembered { padding: 16px; background: #dcfce7; border: 2px solid #16a34a; color: #14532d; border-radius: 10px; font-size: 1.1rem; font-weight: 700; cursor: pointer; }
+    .btn-remembered:hover { background: #bbf7d0; }
+    .speak-btn { display: inline-flex; align-items: center; gap: 6px; background: #eff6ff; color: var(--primary); border: 1px solid #93c5fd; padding: 6px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; cursor: pointer; margin-top: 12px; }
+    .speak-btn:hover { background: #dbeafe; }
+    .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+    @media (max-width: 540px) { .options-grid { grid-template-columns: 1fr; } }
+    .option-btn { background: #ffffff; border: 2px solid var(--border); border-radius: 10px; padding: 14px 16px; font-size: 1.05rem; font-weight: 700; color: var(--text); cursor: pointer; transition: all 0.15s ease; text-align: left; line-height: 1.4; }
+    .option-btn:hover:not(:disabled) { border-color: var(--primary); background: #eff6ff; }
+    .option-btn:disabled { cursor: default; }
+    .option-btn.correct { background: var(--correct-bg); border-color: var(--correct-border); color: var(--correct-text); }
+    .option-btn.wrong { background: var(--wrong-bg); border-color: var(--wrong-border); color: var(--wrong-text); }
+    .choice-jp-sub { display: inline-block; margin-left: 8px; font-size: 0.88rem; font-weight: 600; opacity: 0.9; }
+    .key-hint { display: inline-block; background: #f1f5f9; color: var(--sub-text); border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.75rem; padding: 1px 6px; margin-right: 8px; }
+    .feedback-box { min-height: 28px; text-align: center; font-size: 1.05rem; font-weight: 700; margin-bottom: 14px; }
+    .primary-btn, .secondary-btn { width: 100%; padding: 15px; border: none; border-radius: 10px; font-size: 1.05rem; font-weight: 700; color: #ffffff; cursor: pointer; transition: background 0.2s; }
+    .primary-btn { background: var(--primary); }
+    .primary-btn:hover { background: var(--primary-hover); }
+    .secondary-btn { background: var(--secondary); }
+    .secondary-btn:hover { background: var(--secondary-hover); }
+    .complete-box { text-align: center; padding: 36px 16px; }
+    .complete-box h2 { font-size: 1.7rem; color: var(--primary); margin-bottom: 12px; }
+    .complete-box p { color: var(--sub-text); font-size: 1.05rem; margin-bottom: 24px; }
+    .form-section h2 { font-size: 1.2rem; margin-bottom: 14px; color: var(--primary); }
+    .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 12px; }
+    @media (max-width: 600px) { .form-grid-3 { grid-template-columns: 1fr; } }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.9rem; font-weight: 700; margin-bottom: 6px; color: var(--sub-text); }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; font-family: inherit; }
+    .help-text { font-size: 0.85rem; color: var(--sub-text); margin-bottom: 12px; line-height: 1.5; }
+    .divider { border: none; border-top: 1px solid #e2e8f0; margin: 26px 0; }
+    .list-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
+    .list-header h2 { font-size: 1.2rem; color: var(--primary); }
+    .list-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .reset-box { background: #fff1f2; border: 1px solid #fecdd3; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; }
+    .reset-box-title { font-size: 0.82rem; font-weight: 700; color: #9f1239; margin-bottom: 8px; }
+    .reset-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .outline-btn, .danger-outline-btn { padding: 6px 11px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer; background: #ffffff; }
+    .outline-btn { border: 1px solid var(--primary); color: var(--primary); }
+    .danger-outline-btn { border: 1px solid #dc2626; color: #dc2626; }
+    .danger-outline-btn:hover { background: #fee2e2; }
+    .table-wrapper { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 8px; }
+    .word-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    .word-table th, .word-table td { padding: 11px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+    .word-table th { background: #f8fafc; font-weight: 700; color: var(--sub-text); }
+    .del-btn { background: #fee2e2; color: #dc2626; border: none; padding: 5px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <nav class="nav-tabs">
+    <button id="tab-quiz" class="tab-btn active" onclick="switchTab('quiz')">📝 学習する</button>
+    <button id="tab-add" class="tab-btn" onclick="switchTab('add')">➕ 単語登録・CSV一括</button>
+    <button id="tab-list" class="tab-btn" onclick="switchTab('list')">📚 登録単語一覧 (<span id="total-badge">0</span>)</button>
+  </nav>
+
+  <section id="view-quiz" class="view-section">
+    <!-- 6つの学習モード切り替えボタン -->
+    <div class="study-mode-bar">
+      <button id="smode-fill4" class="smode-btn active" onclick="selectStudyMode('fill4')">
+        ① 空欄穴埋め（4択）
+      </button>
+      <button id="smode-flash" class="smode-btn" onclick="selectStudyMode('flash')">
+        ② 例文暗記（選択なし）
+      </button>
+      <button id="smode-word2jp" class="smode-btn" onclick="selectStudyMode('word2jp')">
+        ③ 英単語 → 日本語（4択）
+      </button>
+      <button id="smode-word2jp_flash" class="smode-btn" onclick="selectStudyMode('word2jp_flash')">
+        ④ 英単語 → 日本語（暗記）
+      </button>
+      <button id="smode-jp2word" class="smode-btn" onclick="selectStudyMode('jp2word')">
+        ⑤ 日本語 → 英単語（4択）
+      </button>
+      <button id="smode-jp2word_flash" class="smode-btn" onclick="selectStudyMode('jp2word_flash')">
+        ⑥ 日本語 → 英単語（暗記）
+      </button>
+    </div>
+
+    <!-- レベル＆出題数＆音声速度バー -->
+    <div class="control-bar">
+      <div class="level-group">
+        <label>レベル：</label>
+        <button class="lvl-filter-btn active" data-lvl="ALL" onclick="selectLevel('ALL')">全レベル</button>
+        <button class="lvl-filter-btn" data-lvl="600" onclick="selectLevel('600')">600</button>
+        <button class="lvl-filter-btn" data-lvl="730" onclick="selectLevel('730')">730</button>
+        <button class="lvl-filter-btn" data-lvl="860" onclick="selectLevel('860')">860</button>
+        <button class="lvl-filter-btn" data-lvl="990" onclick="selectLevel('990')">990</button>
+      </div>
+      <div class="level-group">
+        <label>速度：</label>
+        <div class="speed-group">
+          <button class="speed-btn" data-rate="0.8" onclick="setSpeechRate(0.8)">0.8x</button>
+          <button class="speed-btn active" data-rate="1.0" onclick="setSpeechRate(1.0)">1.0x</button>
+          <button class="speed-btn" data-rate="1.2" onclick="setSpeechRate(1.2)">1.2x</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="control-bar">
+      <div class="level-group">
+        <label>1セット出題数：</label>
+        <button class="qcount-btn active" data-qcount="10" onclick="selectQuestionCount(10)">10問</button>
+        <button class="qcount-btn" data-qcount="50" onclick="selectQuestionCount(50)">50問</button>
+        <button class="qcount-btn" data-qcount="100" onclick="selectQuestionCount(100)">100問</button>
+        <button class="qcount-btn" data-qcount="250" onclick="selectQuestionCount(250)">250問</button>
+        <button class="qcount-btn" data-qcount="500" onclick="selectQuestionCount(500)">500問</button>
+        <button class="qcount-btn" data-qcount="1000" onclick="selectQuestionCount(1000)">1000問</button>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <span id="mode-badge" class="mode-badge">通常出題モード</span>
+      <span id="progress-stats" class="progress-stats">習得済み: 0 / 0</span>
+    </div>
+
+    <div id="quiz-box">
+      <div class="question-header">
+        <span id="question-counter" class="q-counter">第 1 / 10 問</span>
+        <span id="level-badge" class="lvl-badge lvl-600">600点</span>
+        <span id="pos-badge" class="pos-badge">品詞</span>
+      </div>
+
+      <!-- モード①・②用の例文カード -->
+      <div id="sentence-card" class="question-card">
+        <p id="jp-text" class="jp-sentence"></p>
+        <p id="en-text" class="en-sentence"></p>
+
+        <button id="fill4-speak-btn" class="speak-btn hidden" onclick="speakFullSentence()">
+          英文をもう一度聞く 🔊
+        </button>
+
+        <div id="flash-answer-box" class="flash-answer-box hidden">
+          <button id="flash-word-btn" class="flash-word-btn" onclick="speakAnswerWord()" title="クリックで発音">
+            <span id="flash-ans-text">word</span> 🔊
+          </button>
+          <div id="flash-meaning-text" class="flash-meaning"></div>
+          <div style="margin-top: 8px;">
+            <button class="speak-btn" style="margin-top:0;" onclick="speakFullSentence()">
+              例文全体を発音 🔊
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- モード③・④・⑤・⑥用の単語・意味単体カード -->
+      <div id="word-card" class="question-card hidden" style="text-align: center;">
+        <div id="single-word-text" class="single-word-title">word</div>
+        <button id="single-speak-btn" class="speak-btn" onclick="speakAnswerWord()">
+          英単語を発音する 🔊
+        </button>
+
+        <div id="single-flash-answer-box" class="flash-answer-box hidden">
+          <button class="flash-word-btn" onclick="speakAnswerWord()" title="クリックで発音">
+            <span id="single-flash-ans-text">word</span> 🔊
+          </button>
+          <div id="single-flash-meaning-text" class="flash-meaning"></div>
+          <div style="margin-top: 10px; font-size: 0.9rem; color: var(--sub-text);" id="single-flash-example"></div>
+          <div style="margin-top: 8px;">
+            <button class="speak-btn" style="margin-top:0;" onclick="speakFullSentence()">
+              例文全体を発音 🔊
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="four-choice-area">
+        <div id="options-grid" class="options-grid"></div>
+        <div id="feedback-box" class="feedback-box"></div>
+        <button id="next-btn" class="primary-btn hidden" onclick="nextQuestion()">
+          次の問題へ ➔
+        </button>
+      </div>
+
+      <div id="flashcard-area" class="hidden">
+        <button id="reveal-btn" class="primary-btn" onclick="revealFlashAnswer()">
+          答えを見る
+        </button>
+        <div id="flash-judge-grid" class="flash-judge-grid hidden">
+          <button class="btn-forgot" onclick="judgeFlashcard(false)">❌ 忘れた（後で復習）</button>
+          <button class="btn-remembered" onclick="judgeFlashcard(true)">⭕ 覚えた（完了）</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="complete-box" class="complete-box hidden">
+      <h2 id="complete-title">セット完了！</h2>
+      <p id="complete-desc"></p>
+      <button id="next-set-btn" class="primary-btn" onclick="startQuiz()">
+        次のセットに挑戦する
+      </button>
+    </div>
+  </section>
+  <section id="view-add" class="view-section hidden">
+    <div class="form-section">
+      <h2>1問ずつ単語を登録</h2>
+      <div class="form-grid-3">
+        <div class="form-group">
+          <label for="input-level">目標レベル</label>
+          <select id="input-level">
+            <option value="600">600点</option>
+            <option value="730">730点</option>
+            <option value="860">860点</option>
+            <option value="990" selected>990点</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="input-pos">品詞</label>
+          <select id="input-pos">
+            <option value="動詞">動詞</option>
+            <option value="名詞">名詞</option>
+            <option value="形容詞">形容詞</option>
+            <option value="副詞">副詞</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="input-ans">正解の英単語</label>
+          <input type="text" id="input-ans" placeholder="例：corroborate">
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="input-meaning">単語の意味（4択・暗記カードで使用）</label>
+        <input type="text" id="input-meaning" placeholder="例：〜を裏付ける、確証する">
+      </div>
+      <div class="form-group">
+        <label for="input-jp">例文の日本語訳</label>
+        <input type="text" id="input-jp" placeholder="例：監査人はその報告書の正確性を裏付けることができなかった。">
+      </div>
+      <div class="form-group">
+        <label for="input-en">英文（空欄にしたい箇所に ___ と入力）</label>
+        <input type="text" id="input-en" placeholder="例：The auditor could not ___ the accuracy of the report.">
+      </div>
+      <button class="primary-btn" onclick="addSingleWord()">この単語を登録する</button>
+    </div>
+
+    <hr class="divider">
+
+    <div class="form-section">
+      <h2>CSV形式で一括登録</h2>
+      <p class="help-text">
+        書式：<code>レベル,品詞,正解単語,単語の意味,例文の日本語訳,英文(___)</code>（1行につき1問）<br>
+        ※レベルは <code>600</code> / <code>730</code> / <code>860</code> / <code>990</code> を指定してください。
+      </p>
+      <div class="form-group">
+        <textarea id="input-csv" rows="6" placeholder="600,動詞,commence,開始する,会議は3時に始まります。,The meeting will ___ at 3 PM.&#10;990,名詞,stipulation,規定・条項,その契約は厳しい条項を含む。,The contract has a strict ___."></textarea>
+      </div>
+      <button class="secondary-btn" onclick="addCsvWords()">CSVデータを一括登録する</button>
+    </div>
+  </section>
+
+  <section id="view-list" class="view-section hidden">
+    <div class="list-header">
+      <h2>登録単語一覧</h2>
+      <div class="list-actions">
+        <button class="outline-btn" onclick="exportCsv()">CSVで書き出し</button>
+        <button class="danger-outline-btn" onclick="resetAllData()">初期データに戻す</button>
+      </div>
+    </div>
+
+    <div class="reset-box">
+      <div class="reset-box-title">🔄 モード別の習得履歴リセット（個別にリセット可能）</div>
+      <div class="reset-grid">
+        <button class="danger-outline-btn" onclick="resetSingleModeProgress('fill4')">① 空欄穴埋め(4択)をリセット</button>
+        <button class="danger-outline-btn" onclick="resetSingleModeProgress('flash')">② 例文暗記をリセット</button>
+        <button class="danger-outline-btn" onclick="resetSingleModeProgress('word2jp')">③ 英→日(4択)をリセット</button>
+        <button class="danger-outline-btn" onclick="resetSingleModeProgress('word2jp_flash')">④ 英→日(暗記)をリセット</button>
+        <button class="danger-outline-btn" onclick="resetSingleModeProgress('jp2word')">⑤ 日→英(4択)をリセット</button>
+        <button class="danger-outline-btn" onclick="resetSingleModeProgress('jp2word_flash')">⑥ 日→英(暗記)をリセット</button>
+        <button class="danger-outline-btn" style="background:#fee2e2;" onclick="resetProgressOnly()">全6モード一括リセット</button>
+      </div>
+    </div>
+
+    <div class="control-bar">
+      <div class="level-group">
+        <label>表示絞り込み：</label>
+        <button class="lvl-filter-btn active" data-list-lvl="ALL" onclick="filterList('ALL')">すべて</button>
+        <button class="lvl-filter-btn" data-list-lvl="600" onclick="filterList('600')">600</button>
+        <button class="lvl-filter-btn" data-list-lvl="730" onclick="filterList('730')">730</button>
+        <button class="lvl-filter-btn" data-list-lvl="860" onclick="filterList('860')">860</button>
+        <button class="lvl-filter-btn" data-list-lvl="990" onclick="filterList('990')">990</button>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="word-table">
+        <thead>
+          <tr>
+            <th>習得状況（①〜⑥）</th>
+            <th>レベル / 品詞</th>
+            <th>単語・意味 / 例文</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="word-table-body"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+<script>
+  const DEFAULT_WORDS = [
+    { id: 1, level: "600", pos: "動詞", ans: "commence", meaning: "開始する、始まる", jp: "会議は午後3時に開始する予定です。", en: "The meeting is scheduled to ___ at 3:00 PM." },
+    { id: 2, level: "600", pos: "名詞", ans: "department", meaning: "部署、部門", jp: "私の部署には30名のスタッフがいます。", en: "There are 30 staff members in my ___." },
+    { id: 3, level: "600", pos: "形容詞", ans: "convenient", meaning: "便利な、都合の良い", jp: "新しいソフトウェアはすべての社員にとって非常に便利です。", en: "The new software is very ___ for all employees." },
+    { id: 4, level: "600", pos: "副詞", ans: "punctually", meaning: "時間通りに、遅れずに", jp: "列車は予定通り定刻に到着しました。", en: "The train arrived ___ on schedule." },
+    { id: 5, level: "730", pos: "動詞", ans: "notify", meaning: "〜に通知する、知らせる", jp: "その製品のリコールについて顧客に通知しなければなりません。", en: "We must ___ customers of the product recall." },
+    { id: 6, level: "730", pos: "名詞", ans: "warranty", meaning: "保証、保証書", jp: "この商品の保証期間は購入日から1年間です。", en: "The ___ for this product lasts for one year from purchase." },
+    { id: 7, level: "730", pos: "形容詞", ans: "unanimous", meaning: "全会一致の、異議のない", jp: "その提案は全会一致で承認されました。", en: "The proposal received ___ approval from the board." },
+    { id: 8, level: "730", pos: "副詞", ans: "substantially", meaning: "大幅に、かなり", jp: "売上は昨年の第4四半期に大幅に増加しました。", en: "Sales increased ___ in the fourth quarter of last year." },
+    { id: 9, level: "860", pos: "動詞", ans: "overhaul", meaning: "〜を徹底的に見直す・点検する", jp: "新CEOは古い社内規定を徹底的に見直すことを約束した。", en: "The new CEO promised to ___ the outdated company policies." },
+    { id: 10, level: "860", pos: "名詞", ans: "expenditure", meaning: "支出、経費、消費", jp: "新工場の建設には多額の設備投資が必要となる。", en: "Building the new plant requires substantial capital ___." },
+    { id: 11, level: "860", pos: "形容詞", ans: "viable", meaning: "実行可能な、採算が取れる", jp: "その提案は予算を考えると実現不可能だ。", en: "The proposal is not ___ given our budget constraints." },
+    { id: 12, level: "860", pos: "副詞", ans: "uniformly", meaning: "一律に、均一に", jp: "その新しい規則はすべての部署に一律に適用される。", en: "The new rule applies ___ to all departments." },
+    { id: 13, level: "990", pos: "動詞", ans: "corroborate", meaning: "〜を裏付ける、確証する", jp: "監査人は財務報告書の正確性を裏付けることができなかった。", en: "The auditor could not ___ the accuracy of the report." },
+    { id: 14, level: "990", pos: "名詞", ans: "stipulation", meaning: "規定、条項、契約条件", jp: "この契約書には機密保持に関する厳格な条項が含まれている。", en: "This contract contains a strict ___ on confidentiality." },
+    { id: 15, level: "990", pos: "形容詞", ans: "ubiquitous", meaning: "至る所にある、遍在する", jp: "スマートフォンは現代社会において至る所に存在する。", en: "Smartphones have become ___ in modern society." },
+    { id: 16, level: "990", pos: "副詞", ans: "visibly", meaning: "目に見えて、明らかに", jp: "彼は会議で自分の意見が退けられたとき明らかに不機嫌になった。", en: "He became ___ disgruntled when his proposal was dismissed." }
+  ];
+
+  const STORAGE_WORDS_KEY = "toeic_3mode_words_v1";
+  const STORAGE_DONE_KEYS = {
+    fill4: "toeic_3mode_done_fill4",
+    flash: "toeic_3mode_done_flash",
+    word2jp: "toeic_3mode_done_word2jp",
+    word2jp_flash: "toeic_3mode_done_word2jp_flash",
+    jp2word: "toeic_3mode_done_jp2word",
+    jp2word_flash: "toeic_3mode_done_jp2word_flash"
+  };
+
+  const MODE_LABELS = {
+    fill4: "① 空欄穴埋め（4択）",
+    flash: "② 例文暗記（選択なし）",
+    word2jp: "③ 英単語 → 日本語（4択）",
+    word2jp_flash: "④ 英単語 → 日本語（暗記）",
+    jp2word: "⑤ 日本語 → 英単語（4択）",
+    jp2word_flash: "⑥ 日本語 → 英単語（暗記）"
+  };
+
+  let questionsPerSet = parseInt(localStorage.getItem("toeic_q_count") || "10", 10);
+  let currentStudyMode = "fill4";
+  let selectedQuizLevel = "ALL";
+  let selectedListLevel = "ALL";
+  let speechRate = parseFloat(localStorage.getItem("toeic_speech_rate") || "1.0");
+  let currentQueue = [];
+  let wrongList = [];
+  let currentIndex = 0;
+
+  function getWords() {
+    const saved = localStorage.getItem(STORAGE_WORDS_KEY);
+    if (!saved) {
+      localStorage.setItem(STORAGE_WORDS_KEY, JSON.stringify(DEFAULT_WORDS));
+      return DEFAULT_WORDS;
+    }
+    return JSON.parse(saved);
+  }
+
+  function saveWords(list) {
+    localStorage.setItem(STORAGE_WORDS_KEY, JSON.stringify(list));
+    updateStats();
+  }
+
+  function getDoneIds(mode = currentStudyMode) {
+    return JSON.parse(localStorage.getItem(STORAGE_DONE_KEYS[mode]) || "[]");
+  }
+
+  function saveDoneId(id, mode = currentStudyMode) {
+    const done = getDoneIds(mode);
+    if (!done.includes(id)) {
+      done.push(id);
+      localStorage.setItem(STORAGE_DONE_KEYS[mode], JSON.stringify(done));
+    }
+    updateStats();
+  }
+
+  function shuffle(array) {
+    const arr = [...array];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function speakText(text) {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = "en-US";
+    utter.rate = speechRate;
+    window.speechSynthesis.speak(utter);
+  }
+
+  function speakAnswerWord() {
+    const q = currentQueue[currentIndex];
+    if (q) speakText(q.ans);
+  }
+
+  function speakFullSentence() {
+    const q = currentQueue[currentIndex];
+    if (!q) return;
+    speakText(q.en.replace(/_{3,}/, q.ans));
+  }
+
+  function setSpeechRate(rate) {
+    speechRate = rate;
+    localStorage.setItem("toeic_speech_rate", rate.toString());
+    document.querySelectorAll(".speed-btn").forEach(btn => {
+      btn.classList.toggle("active", parseFloat(btn.dataset.rate) === rate);
+    });
+  }
+
+  function selectQuestionCount(cnt) {
+    questionsPerSet = cnt;
+    localStorage.setItem("toeic_q_count", cnt.toString());
+    document.querySelectorAll(".qcount-btn").forEach(btn => {
+      btn.classList.toggle("active", parseInt(btn.dataset.qcount, 10) === cnt);
+    });
+    startQuiz();
+  }
+
+  function updateStats() {
+    const allWords = getWords();
+    const targetWords = selectedQuizLevel === "ALL" ? allWords : allWords.filter(w => w.level === selectedQuizLevel);
+    const doneIds = getDoneIds(currentStudyMode);
+    const doneCount = doneIds.filter(id => targetWords.some(w => w.id === id)).length;
+    const lvlLabel = selectedQuizLevel === "ALL" ? "全レベル" : `${selectedQuizLevel}点`;
+    document.getElementById("progress-stats").textContent = `[${lvlLabel}] 習得済み: ${doneCount} / ${targetWords.length}`;
+    document.getElementById("total-badge").textContent = allWords.length;
+  }
+
+  function selectStudyMode(mode) {
+    currentStudyMode = mode;
+    Object.keys(MODE_LABELS).forEach(m => {
+      const el = document.getElementById(`smode-${m}`);
+      if (el) el.classList.toggle("active", m === mode);
+    });
+    startQuiz();
+  }
+
+  function selectLevel(lvl) {
+    selectedQuizLevel = lvl;
+    document.querySelectorAll("[data-lvl]").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.lvl === lvl);
+    });
+    startQuiz();
+  }
+
+  function switchTab(tabName) {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    ["quiz", "add", "list"].forEach(name => {
+      document.getElementById(`tab-${name}`).classList.toggle("active", name === tabName);
+      document.getElementById(`view-${name}`).classList.toggle("hidden", name !== tabName);
+    });
+    if (tabName === "quiz") startQuiz();
+    if (tabName === "list") renderWordTable();
+  }
+
+  function startQuiz() {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    updateStats();
+    const allWords = getWords();
+    const targetWords = selectedQuizLevel === "ALL" ? allWords : allWords.filter(w => w.level === selectedQuizLevel);
+    const doneIds = getDoneIds(currentStudyMode);
+    const unmastered = targetWords.filter(w => !doneIds.includes(w.id));
+
+    if (targetWords.length === 0) {
+      showCompleteScreen("問題がありません", "このレベルにはまだ単語が登録されていません。「単語登録」から追加してください。", false);
+      return;
+    }
+    if (unmastered.length === 0) {
+      showCompleteScreen("このモードをコンプリート！", "選択中のレベルの単語はすべて習得済みです！他のモードやレベルに切り替えて学習しましょう。", false);
+      return;
+    }
+
+    currentQueue = shuffle(unmastered).slice(0, questionsPerSet);
+    wrongList = [];
+    currentIndex = 0;
+    setModeBadge(false);
+    document.getElementById("quiz-box").classList.remove("hidden");
+    document.getElementById("complete-box").classList.add("hidden");
+    renderQuestion();
+  }
+
+  function setModeBadge(isReview) {
+    const badge = document.getElementById("mode-badge");
+    badge.textContent = isReview ? "🔥 弱点復習モード" : "通常出題モード";
+    badge.className = isReview ? "mode-badge review" : "mode-badge";
+  }
+  function renderQuestion() {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    const q = currentQueue[currentIndex];
+    const allWords = getWords();
+
+    document.getElementById("question-counter").textContent = `第 ${currentIndex + 1} / ${currentQueue.length} 問`;
+    const lvlBadge = document.getElementById("level-badge");
+    lvlBadge.textContent = `${q.level}点`;
+    lvlBadge.className = `lvl-badge lvl-${q.level}`;
+    document.getElementById("pos-badge").textContent = q.pos;
+
+    const isSentenceMode = (currentStudyMode === "fill4" || currentStudyMode === "flash");
+    const isFlashMode = currentStudyMode.endsWith("flash");
+
+    document.getElementById("sentence-card").classList.toggle("hidden", !isSentenceMode);
+    document.getElementById("word-card").classList.toggle("hidden", isSentenceMode);
+    document.getElementById("four-choice-area").classList.toggle("hidden", isFlashMode);
+    document.getElementById("flashcard-area").classList.toggle("hidden", !isFlashMode);
+
+    if (isSentenceMode) {
+      document.getElementById("jp-text").textContent = q.jp;
+      document.getElementById("en-text").innerHTML = q.en.replace(/_{3,}/, `<span class="blank-space" id="blank-target">?</span>`);
+      document.getElementById("fill4-speak-btn").classList.add("hidden");
+      document.getElementById("flash-answer-box").classList.add("hidden");
+
+      if (isFlashMode) {
+        document.getElementById("reveal-btn").classList.remove("hidden");
+        document.getElementById("flash-judge-grid").classList.add("hidden");
+      } else {
+        document.getElementById("feedback-box").textContent = "";
+        document.getElementById("next-btn").classList.add("hidden");
+        renderFourChoices(q, allWords, "ans");
+      }
+    } else {
+      const isEnPrompt = (currentStudyMode === "word2jp" || currentStudyMode === "word2jp_flash");
+      document.getElementById("single-word-text").textContent = isEnPrompt ? q.ans : q.meaning;
+      document.getElementById("single-speak-btn").classList.toggle("hidden", !isEnPrompt);
+      document.getElementById("single-flash-answer-box").classList.add("hidden");
+
+      if (isFlashMode) {
+        document.getElementById("reveal-btn").classList.remove("hidden");
+        document.getElementById("flash-judge-grid").classList.add("hidden");
+      } else {
+        document.getElementById("feedback-box").textContent = "";
+        document.getElementById("next-btn").classList.add("hidden");
+        renderFourChoices(q, allWords, isEnPrompt ? "meaning" : "ans");
+      }
+    }
+  }
+
+  function renderFourChoices(q, allWords, field) {
+    const targetVal = q[field];
+
+    const samePos = [...new Set(
+      allWords.filter(w => w.pos === q.pos && w[field] !== targetVal).map(w => w[field])
+    )];
+    let distractors = shuffle(samePos).slice(0, 3);
+
+    if (distractors.length < 3) {
+      const others = [...new Set(
+        allWords.filter(w => w[field] !== targetVal && !distractors.includes(w[field])).map(w => w[field])
+      )];
+      distractors = [...distractors, ...shuffle(others).slice(0, 3 - distractors.length)];
+    }
+
+    const choices = shuffle([targetVal, ...distractors]);
+    const grid = document.getElementById("options-grid");
+    grid.innerHTML = "";
+
+    choices.forEach((choiceVal, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "option-btn";
+      btn.dataset.val = choiceVal;
+
+      if (field === "ans") {
+        const matchedWord = choiceVal === q.ans
+          ? q
+          : allWords.find(w => w.ans === choiceVal && w.pos === q.pos) || allWords.find(w => w.ans === choiceVal);
+        btn.dataset.meaning = matchedWord ? matchedWord.meaning : "";
+      }
+
+      btn.innerHTML = `<span class="key-hint">${idx + 1}</span>${choiceVal}`;
+      btn.onclick = () => checkFourChoice(btn, choiceVal, targetVal, q);
+      grid.appendChild(btn);
+    });
+  }
+
+  function checkFourChoice(selectedBtn, selectedVal, correctVal, q) {
+    const allBtns = document.querySelectorAll(".option-btn");
+    allBtns.forEach(b => {
+      b.disabled = true;
+      if ((currentStudyMode === "fill4" || currentStudyMode === "jp2word") && b.dataset.meaning) {
+        const jpSpan = document.createElement("span");
+        jpSpan.className = "choice-jp-sub";
+        jpSpan.textContent = `（${b.dataset.meaning}）`;
+        b.appendChild(jpSpan);
+      }
+    });
+
+    if (currentStudyMode === "fill4") {
+      document.getElementById("blank-target").textContent = q.ans;
+      document.getElementById("fill4-speak-btn").classList.remove("hidden");
+      speakFullSentence();
+    } else {
+      speakAnswerWord();
+    }
+
+    const feedback = document.getElementById("feedback-box");
+    if (selectedVal === correctVal) {
+      selectedBtn.classList.add("correct");
+      feedback.textContent = (currentStudyMode === "word2jp" || currentStudyMode === "jp2word")
+        ? `⭕ 正解！（例文: ${q.en.replace(/_{3,}/, q.ans)}）`
+        : "⭕ 正解！";
+      feedback.style.color = "var(--correct-border)";
+      saveDoneId(q.id);
+    } else {
+      selectedBtn.classList.add("wrong");
+      feedback.textContent = `❌ 不正解（正解: ${correctVal}）`;
+      feedback.style.color = "var(--wrong-border)";
+      allBtns.forEach(b => {
+        if (b.dataset.val === correctVal) b.classList.add("correct");
+      });
+      if (!wrongList.some(item => item.id === q.id)) {
+        wrongList.push(q);
+      }
+    }
+
+    document.getElementById("next-btn").classList.remove("hidden");
+  }
+
+  function revealFlashAnswer() {
+    const q = currentQueue[currentIndex];
+    if (currentStudyMode === "flash") {
+      document.getElementById("blank-target").textContent = q.ans;
+      document.getElementById("flash-ans-text").textContent = q.ans;
+      document.getElementById("flash-meaning-text").textContent = `意味：${q.meaning}`;
+      document.getElementById("flash-answer-box").classList.remove("hidden");
+    } else {
+      document.getElementById("single-flash-ans-text").textContent = q.ans;
+      document.getElementById("single-flash-meaning-text").textContent = `意味：${q.meaning}`;
+      document.getElementById("single-flash-example").innerHTML = `${q.en.replace(/_{3,}/, `<strong>${q.ans}</strong>`)}<br>${q.jp}`;
+      document.getElementById("single-flash-answer-box").classList.remove("hidden");
+      speakAnswerWord();
+    }
+    document.getElementById("reveal-btn").classList.add("hidden");
+    document.getElementById("flash-judge-grid").classList.remove("hidden");
+  }
+
+  function judgeFlashcard(isRemembered) {
+    const q = currentQueue[currentIndex];
+    if (isRemembered) {
+      saveDoneId(q.id);
+    } else {
+      if (!wrongList.some(item => item.id === q.id)) {
+        wrongList.push(q);
+      }
+    }
+    nextQuestion();
+  }
+  function nextQuestion() {
+    currentIndex++;
+    if (currentIndex < currentQueue.length) {
+      renderQuestion();
+    } else if (wrongList.length > 0) {
+      currentQueue = shuffle(wrongList);
+      wrongList = [];
+      currentIndex = 0;
+      setModeBadge(true);
+      renderQuestion();
+    } else {
+      const allWords = getWords();
+      const targetWords = selectedQuizLevel === "ALL" ? allWords : allWords.filter(w => w.level === selectedQuizLevel);
+      const doneIds = getDoneIds(currentStudyMode);
+      const remaining = targetWords.filter(w => !doneIds.includes(w.id)).length;
+
+      if (remaining === 0) {
+        showCompleteScreen("コンプリート！", "選択中のレベル・モードの単語をすべて習得しました！", false);
+      } else {
+        showCompleteScreen("セットクリア！", `間違えた問題も含めすべて習得しました。このレベルの残り未習得単語は ${remaining} 語です。`, true);
+      }
+    }
+  }
+
+  function showCompleteScreen(title, desc, hasNext) {
+    document.getElementById("quiz-box").classList.add("hidden");
+    document.getElementById("complete-box").classList.remove("hidden");
+    document.getElementById("complete-title").textContent = title;
+    document.getElementById("complete-desc").textContent = desc;
+    document.getElementById("next-set-btn").classList.toggle("hidden", !hasNext);
+  }
+
+  function addSingleWord() {
+    const level = document.getElementById("input-level").value;
+    const pos = document.getElementById("input-pos").value;
+    const ans = document.getElementById("input-ans").value.trim();
+    const meaning = document.getElementById("input-meaning").value.trim();
+    const jp = document.getElementById("input-jp").value.trim();
+    const en = document.getElementById("input-en").value.trim();
+
+    if (!ans || !meaning || !jp || !en) {
+      alert("すべての項目を入力してください。");
+      return;
+    }
+    if (!/_{3,}/.test(en)) {
+      alert("英文の空欄にしたい箇所に ___ （アンダースコア3つ以上）を入れてください。");
+      return;
+    }
+
+    const words = getWords();
+    const nextId = words.length > 0 ? Math.max(...words.map(w => w.id)) + 1 : 1;
+    words.push({ id: nextId, level, pos, ans, meaning, jp, en });
+    saveWords(words);
+
+    document.getElementById("input-ans").value = "";
+    document.getElementById("input-meaning").value = "";
+    document.getElementById("input-jp").value = "";
+    document.getElementById("input-en").value = "";
+    alert(`「${ans}」（${level}点 / ${pos}）を登録しました！`);
+  }
+
+  function addCsvWords() {
+    const raw = document.getElementById("input-csv").value.trim();
+    if (!raw) return alert("CSVデータを入力してください。");
+
+    const lines = raw.split(/\r?\n/);
+    const words = getWords();
+    let nextId = words.length > 0 ? Math.max(...words.map(w => w.id)) + 1 : 1;
+    let addedCount = 0;
+
+    lines.forEach(line => {
+      if (!line.trim()) return;
+      const parts = line.split(",");
+      if (parts.length >= 6) {
+        const [level, pos, ans, meaning, jp, en] = parts.map(s => s.trim());
+        if (["600", "730", "860", "990"].includes(level) && pos && ans && meaning && jp && /_{3,}/.test(en)) {
+          words.push({ id: nextId++, level, pos, ans, meaning, jp, en });
+          addedCount++;
+        }
+      }
+    });
+
+    if (addedCount === 0) {
+      alert("登録できる行がありませんでした。\n書式：レベル,品詞,正解単語,単語の意味,例文の日本語訳,英文(___) を確認してください。");
+      return;
+    }
+
+    saveWords(words);
+    document.getElementById("input-csv").value = "";
+    alert(`${addedCount} 件の単語を一括登録しました！`);
+  }
+
+  function filterList(lvl) {
+    selectedListLevel = lvl;
+    document.querySelectorAll("[data-list-lvl]").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.listLvl === lvl);
+    });
+    renderWordTable();
+  }
+
+  function renderWordTable() {
+    const allWords = getWords();
+    const filtered = selectedListLevel === "ALL" ? allWords : allWords.filter(w => w.level === selectedListLevel);
+    const d1 = getDoneIds("fill4");
+    const d2 = getDoneIds("flash");
+    const d3 = getDoneIds("word2jp");
+    const d4 = getDoneIds("word2jp_flash");
+    const d5 = getDoneIds("jp2word");
+    const d6 = getDoneIds("jp2word_flash");
+
+    const tbody = document.getElementById("word-table-body");
+    tbody.innerHTML = "";
+
+    filtered.forEach(w => {
+      const m1 = d1.includes(w.id) ? "✔" : "・";
+      const m2 = d2.includes(w.id) ? "✔" : "・";
+      const m3 = d3.includes(w.id) ? "✔" : "・";
+      const m4 = d4.includes(w.id) ? "✔" : "・";
+      const m5 = d5.includes(w.id) ? "✔" : "・";
+      const m6 = d6.includes(w.id) ? "✔" : "・";
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td style="font-weight:bold; color:#16a34a; white-space:nowrap;">①${m1} ②${m2} ③${m3}<br>④${m4} ⑤${m5} ⑥${m6}</td>
+        <td>
+          <span class="lvl-badge lvl-${w.level}">${w.level}点</span><br>
+          <span class="pos-badge" style="display:inline-block; margin-top:4px;">${w.pos}</span>
+        </td>
+        <td>
+          <strong>${w.ans}</strong>（${w.meaning}）<br>
+          <small style="color:#475569;">${w.en}</small><br>
+          <small style="color:#64748b;">${w.jp}</small>
+        </td>
+        <td><button class="del-btn" onclick="deleteWord(${w.id})">削除</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+  function deleteWord(id) {
+    if (!confirm("この単語を削除しますか？")) return;
+    saveWords(getWords().filter(w => w.id !== id));
+    renderWordTable();
+  }
+
+  function exportCsv() {
+    const words = getWords();
+    const csvContent = words.map(w => `${w.level},${w.pos},${w.ans},${w.meaning},${w.jp},${w.en}`).join("\n");
+    const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "toeic_6mode_words.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function resetSingleModeProgress(modeKey) {
+    const label = MODE_LABELS[modeKey] || modeKey;
+    if (!confirm(`「${label}」の習得履歴だけをリセットしますか？`)) return;
+    localStorage.removeItem(STORAGE_DONE_KEYS[modeKey]);
+    updateStats();
+    renderWordTable();
+    alert(`「${label}」の習得履歴をリセットしました。`);
+  }
+
+  function resetProgressOnly() {
+    if (!confirm("6モードすべての習得履歴を一括リセットしますか？")) return;
+    Object.values(STORAGE_DONE_KEYS).forEach(k => localStorage.removeItem(k));
+    updateStats();
+    renderWordTable();
+    alert("全6モードの学習履歴をリセットしました。");
+  }
+
+  function resetAllData() {
+    if (!confirm("初期収録の16問に戻しますか？（登録した単語は消去されます）")) return;
+    localStorage.removeItem(STORAGE_WORDS_KEY);
+    Object.values(STORAGE_DONE_KEYS).forEach(k => localStorage.removeItem(k));
+    updateStats();
+    renderWordTable();
+    alert("初期データに戻しました。");
+  }
+
+  document.addEventListener("keydown", (e) => {
+    const tag = document.activeElement.tagName.toLowerCase();
+    if (["input", "textarea", "select"].includes(tag)) return;
+    if (document.getElementById("view-quiz").classList.contains("hidden")) return;
+
+    const quizBox = document.getElementById("quiz-box");
+    const completeBox = document.getElementById("complete-box");
+
+    if (!quizBox.classList.contains("hidden")) {
+      if (currentStudyMode.endsWith("flash")) {
+        const revealBtn = document.getElementById("reveal-btn");
+        if ((e.key === " " || e.key === "Enter") && !revealBtn.classList.contains("hidden")) {
+          e.preventDefault();
+          revealBtn.click();
+        } else if (revealBtn.classList.contains("hidden")) {
+          if (e.key === "1") { e.preventDefault(); judgeFlashcard(false); }
+          if (e.key === "2") { e.preventDefault(); judgeFlashcard(true); }
+          if (e.key === "r" || e.key === "R") { e.preventDefault(); speakAnswerWord(); }
+        }
+      } else {
+        if (["1", "2", "3", "4"].includes(e.key)) {
+          const btns = document.querySelectorAll(".option-btn");
+          const idx = parseInt(e.key, 10) - 1;
+          if (btns[idx] && !btns[idx].disabled) {
+            e.preventDefault();
+            btns[idx].click();
+          }
+        }
+        const nextBtn = document.getElementById("next-btn");
+        if ((e.key === "Enter" || e.key === " ") && !nextBtn.classList.contains("hidden")) {
+          e.preventDefault();
+          nextBtn.click();
+        }
+      }
+    } else if (!completeBox.classList.contains("hidden")) {
+      const nextSetBtn = document.getElementById("next-set-btn");
+      if ((e.key === "Enter" || e.key === " ") && !nextSetBtn.classList.contains("hidden")) {
+        e.preventDefault();
+        nextSetBtn.click();
+      }
+    }
+  });
+
+  // 初期起動時に出題数ボタンの選択状態を反映
+  document.querySelectorAll(".qcount-btn").forEach(btn => {
+    btn.classList.toggle("active", parseInt(btn.dataset.qcount, 10) === questionsPerSet);
+  });
+  setSpeechRate(speechRate);
+  startQuiz();
+</script>
+</body>
+</html>
