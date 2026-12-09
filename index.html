@@ -112,7 +112,7 @@
     .setting-title { font-size: 0.85rem; font-weight: 700; color: var(--sub-text); margin-bottom: 10px; }
     .level-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .level-group label { font-size: 0.82rem; font-weight: 700; color: var(--sub-text); }
-    .lvl-filter-btn, .qcount-btn, .speed-btn {
+    .lvl-filter-btn, .qcount-btn, .speed-btn, .autospeak-btn {
       padding: 8px 12px;
       border: 1px solid var(--border);
       background: #ffffff;
@@ -122,7 +122,7 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .lvl-filter-btn.active, .qcount-btn.active, .speed-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    .lvl-filter-btn.active, .qcount-btn.active, .speed-btn.active, .autospeak-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
     .status-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     .mode-badge { background: #dbeafe; color: var(--primary); font-weight: 700; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; }
     .mode-badge.review { background: var(--wrong-bg); color: var(--wrong-border); }
@@ -185,9 +185,8 @@
     .word-card-list { display: flex; flex-direction: column; gap: 10px; }
     .word-card-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; }
     .word-card-body { flex: 1; min-width: 0; }
-    .word-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 4px; }
-    .word-card-ans { font-size: 1.05rem; font-weight: 800; color: var(--text); word-break: break-word; }
-    .word-card-badges { display: flex; gap: 4px; flex-shrink: 0; }
+    .word-card-badges { display: flex; gap: 4px; margin-bottom: 4px; }
+    .word-card-ans { font-size: 1.05rem; font-weight: 800; color: var(--text); margin-bottom: 4px; overflow-wrap: anywhere; }
     .word-card-meaning { font-size: 0.92rem; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
     .word-card-en { font-size: 0.84rem; color: var(--sub-text); line-height: 1.45; margin-bottom: 2px; }
     .word-card-jp { font-size: 0.82rem; color: #64748b; line-height: 1.45; margin-bottom: 8px; }
@@ -417,6 +416,14 @@
         <button class="speed-btn" data-rate="1.2" onclick="setSpeechRate(1.2)">1.2x</button>
       </div>
     </div>
+
+    <div class="setting-card">
+      <div class="setting-title">解答後の自動読み上げ</div>
+      <div class="level-group">
+        <button class="autospeak-btn active" data-autospeak="on" onclick="setAutoSpeak(true)">オン</button>
+        <button class="autospeak-btn" data-autospeak="off" onclick="setAutoSpeak(false)">オフ</button>
+      </div>
+    </div>
   </section>
 
   <section id="view-reset" class="view-section hidden">
@@ -485,6 +492,7 @@
   let selectedQuizLevel = localStorage.getItem("toeic_quiz_level") || "ALL";
   let selectedListLevel = "ALL";
   let speechRate = parseFloat(localStorage.getItem("toeic_speech_rate") || "1.0");
+  let autoSpeak = localStorage.getItem("toeic_auto_speak") !== "off";
   let currentQueue = [];
   let wrongList = [];
   let currentIndex = 0;
@@ -550,6 +558,14 @@
     localStorage.setItem("toeic_speech_rate", rate.toString());
     document.querySelectorAll(".speed-btn").forEach(btn => {
       btn.classList.toggle("active", parseFloat(btn.dataset.rate) === rate);
+    });
+  }
+
+  function setAutoSpeak(enabled) {
+    autoSpeak = enabled;
+    localStorage.setItem("toeic_auto_speak", enabled ? "on" : "off");
+    document.querySelectorAll(".autospeak-btn").forEach(btn => {
+      btn.classList.toggle("active", (btn.dataset.autospeak === "on") === enabled);
     });
   }
 
@@ -731,9 +747,9 @@
     if (currentStudyMode === "fill4") {
       document.getElementById("blank-target").textContent = q.ans;
       document.getElementById("fill4-speak-btn").classList.remove("hidden");
-      speakFullSentence();
+      if (autoSpeak) speakFullSentence();
     } else {
-      speakAnswerWord();
+      if (autoSpeak) speakAnswerWord();
     }
 
     const feedback = document.getElementById("feedback-box");
@@ -771,7 +787,7 @@
       document.getElementById("single-flash-meaning-text").textContent = `意味：${q.meaning}`;
       document.getElementById("single-flash-example").innerHTML = `${q.en.replace(/_{3,}/, `<strong>${q.ans}</strong>`)}<br>${q.jp}`;
       document.getElementById("single-flash-answer-box").classList.remove("hidden");
-      speakAnswerWord();
+      if (autoSpeak) speakAnswerWord();
     }
     document.getElementById("reveal-btn").classList.add("hidden");
     document.getElementById("flash-judge-grid").classList.remove("hidden");
@@ -944,13 +960,11 @@
       card.innerHTML = `
         <input type="checkbox" class="row-check word-item-check" value="${w.id}" onchange="updateSelectedCount()">
         <div class="word-card-body">
-          <div class="word-card-top">
-            <div class="word-card-ans">${w.ans}</div>
-            <div class="word-card-badges">
-              <span class="lvl-badge lvl-${w.level}">${w.level}点</span>
-              <span class="pos-badge">${w.pos}</span>
-            </div>
+          <div class="word-card-badges">
+            <span class="lvl-badge lvl-${w.level}">${w.level}点</span>
+            <span class="pos-badge">${w.pos}</span>
           </div>
+          <div class="word-card-ans">${w.ans}</div>
           <div class="word-card-meaning">${w.meaning}</div>
           <div class="word-card-en">${w.en}</div>
           <div class="word-card-jp">${w.jp}</div>
@@ -1076,6 +1090,7 @@
     btn.classList.toggle("active", parseInt(btn.dataset.qcount, 10) === questionsPerSet);
   });
   setSpeechRate(speechRate);
+  setAutoSpeak(autoSpeak);
   startQuiz();
 </script>
 </body>
