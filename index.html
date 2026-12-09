@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="TOEIC 990">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f172a'/%3E%3Cstop offset='100%25' stop-color='%231e3a8a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' fill='url(%23g)'/%3E%3Crect x='14' y='14' width='152' height='152' rx='26' fill='none' stroke='%23f59e0b' stroke-opacity='0.45' stroke-width='3'/%3E%3Ctext x='90' y='66' text-anchor='middle' fill='%2393c5fd' font-family='-apple-system,sans-serif' font-size='22' font-weight='700' letter-spacing='4'%3ETOEIC%3C/text%3E%3Ctext x='90' y='126' text-anchor='middle' fill='%23ffffff' font-family='-apple-system,sans-serif' font-size='58' font-weight='900'%3E990%3C/text%3E%3C/svg%3E">
+  <link id="app-touch-icon" rel="apple-touch-icon" href="">
   <style>
     :root {
       --primary: #1e3a8a;
@@ -487,6 +487,37 @@
   </section>
 </div>
 <script>
+
+  (function setAppIcon() {
+    const canvas = document.createElement("canvas");
+    canvas.width = 180;
+    canvas.height = 180;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const grad = ctx.createLinearGradient(0, 0, 180, 180);
+    grad.addColorStop(0, "#0f172a");
+    grad.addColorStop(1, "#1e3a8a");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 180, 180);
+
+    ctx.strokeStyle = "rgba(245, 158, 11, 0.5)";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(16, 16, 148, 148);
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#93c5fd";
+    ctx.font = "700 22px -apple-system, sans-serif";
+    ctx.fillText("TOEIC", 90, 68);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 58px -apple-system, sans-serif";
+    ctx.fillText("990", 90, 128);
+
+    const link = document.getElementById("app-touch-icon");
+    if (link) link.href = canvas.toDataURL("image/png");
+  })();
+
   const DEFAULT_WORDS = [
     { id: 1, level: "600", pos: "動詞", ans: "commence", meaning: "開始する、始まる", jp: "会議は午後3時に開始する予定です。", en: "The meeting is scheduled to ___ at 3:00 PM." },
     { id: 2, level: "600", pos: "名詞", ans: "department", meaning: "部署、部門", jp: "私の部署には30名のスタッフがいます。", en: "There are 30 staff members in my ___." },
