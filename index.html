@@ -328,6 +328,17 @@
       </select>
     </div>
 
+    <div class="category-bar">
+      <label for="list-pos-select">品詞</label>
+      <select id="list-pos-select" class="category-select" onchange="filterListPos(this.value)">
+        <option value="ALL" selected>すべて</option>
+        <option value="動詞">動詞</option>
+        <option value="名詞">名詞</option>
+        <option value="形容詞">形容詞</option>
+        <option value="副詞">副詞</option>
+      </select>
+    </div>
+
     <input
       type="search"
       id="list-search-input"
@@ -515,6 +526,7 @@
   let currentStudyMode = "fill4";
   let selectedQuizLevel = localStorage.getItem("toeic_quiz_level") || "ALL";
   let selectedListLevel = "ALL";
+  let selectedListPos = "ALL";
   let listDisplayLimit = LIST_PAGE_SIZE;
   let speechRate = parseFloat(localStorage.getItem("toeic_speech_rate") || "1.0");
   let autoSpeak = localStorage.getItem("toeic_auto_speak") !== "off";
@@ -975,6 +987,13 @@
     renderWordTable(true);
   }
 
+  function filterListPos(pos) {
+    selectedListPos = pos;
+    const sel = document.getElementById("list-pos-select");
+    if (sel) sel.value = pos;
+    renderWordTable(true);
+  }
+
   function loadMoreWords() {
     listDisplayLimit += LIST_PAGE_SIZE;
     renderWordTable(false);
@@ -987,6 +1006,7 @@
     const query = (document.getElementById("list-search-input")?.value || "").trim().toLowerCase();
     const filtered = allWords.filter(w => {
       if (selectedListLevel !== "ALL" && w.level !== selectedListLevel) return false;
+      if (selectedListPos !== "ALL" && w.pos !== selectedListPos) return false;
       if (!query) return true;
       return [w.ans, w.meaning, w.en, w.jp].some(v => (v || "").toLowerCase().includes(query));
     });
