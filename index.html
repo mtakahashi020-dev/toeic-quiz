@@ -2146,7 +2146,7 @@
   }
 
   function resetAllData() {
-    if (!confirm("初期収録の16問に戻しますか？（登録した単語は消去されます）")) return;
+    if (!confirm("初期収録のデータに戻しますか？（登録した単語は消去されます）")) return;
     localStorage.removeItem(STORAGE_WORDS_KEY);
     Object.values(STORAGE_DONE_KEYS).forEach(k => localStorage.removeItem(k));
     updateStats();
