@@ -3,7 +3,7 @@
 ブラウザだけで動く、単一 HTML 構成の TOEIC 英単語学習アプリです。  
 サーバーやアカウント登録は不要で、スマホ縦画面でも回しやすい UI にまとめています。
 
-🔗 **デモ**: `https://mtakahashi020-dev.github.io/toeic-quiz/`
+🔗 **デモ**: https://mtakahashi020-dev.github.io/toeic-quiz/
 
 ## 主な機能
 
@@ -28,7 +28,7 @@
 
 ## 使い方
 
-1. `https://mtakahashi020-dev.github.io/toeic-quiz/` をブラウザで開く（ビルド不要）
+1. https://mtakahashi020-dev.github.io/toeic-quiz/ をブラウザで開く（ビルド不要）
 2. 初期状態はサンプル 16 語のため、必要に応じて **登録** タブから CSV を一括登録する
 3. GitHub Pages を使う場合は、リポジトリの **Settings → Pages** から公開ブランチを選択
 4. iPhone / iPad では Safari の「ホーム画面に追加」でアプリ風に起動可能
