@@ -30,7 +30,7 @@
 
 1. https://mtakahashi020-dev.github.io/toeic-quiz/ をブラウザで開く（ビルド不要）
 2. 初期状態はサンプル 16 語のため、必要に応じて **登録** タブから CSV を一括登録する
-3. GitHub Pages を使う場合は、リポジトリの **Settings → Pages** から公開ブランチを選択
+3. 手元で動かす場合は `index.html` を保存して開く（ビルド不要）
 4. iPhone / iPad では Safari の「ホーム画面に追加」でアプリ風に起動可能
 
 ## CSV フォーマット
