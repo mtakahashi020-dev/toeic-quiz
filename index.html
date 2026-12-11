@@ -275,12 +275,12 @@
     <div class="category-bar">
       <label for="study-mode-select">出題カテゴリー</label>
       <select id="study-mode-select" class="category-select" onchange="selectStudyMode(this.value)">
-        <option value="fill4">① 空欄穴埋め（4択）</option>
-        <option value="flash">② 空欄穴埋め（暗記）</option>
-        <option value="word2jp">③ 英単語 → 日本語（4択）</option>
-        <option value="word2jp_flash">④ 英単語 → 日本語（暗記）</option>
-        <option value="jp2word">⑤ 日本語 → 英単語（4択）</option>
-        <option value="jp2word_flash">⑥ 日本語 → 英単語（暗記）</option>
+        <option value="fill4">① 例文穴埋め【4択】</option>
+        <option value="flash">② 例文穴埋め【暗記】</option>
+        <option value="word2jp">③ 英 → 日【4択】</option>
+        <option value="word2jp_flash">④ 英 → 日【暗記】</option>
+        <option value="jp2word">⑤ 日 → 英【4択】</option>
+        <option value="jp2word_flash">⑥ 日 → 英【暗記】</option>
       </select>
     </div>
 
@@ -515,10 +515,10 @@
 
   <section id="view-settings" class="view-section hidden">
     <div class="setting-card">
-      <div class="setting-title">進行モード（じっくり / サクサク）</div>
+      <div class="setting-title">解答後の進み方</div>
       <div class="level-group">
-        <button class="pace-btn active" data-pace="slow" onclick="setPaceMode('slow')">じっくり（ボタンで次へ）</button>
-        <button class="pace-btn" data-pace="fast" onclick="setPaceMode('fast')">サクサク（自動進行）</button>
+        <button class="pace-btn active" data-pace="slow" onclick="setPaceMode('slow')">手動（ボタンで次へ）</button>
+        <button class="pace-btn" data-pace="fast" onclick="setPaceMode('fast')">自動（すぐ次へ）</button>
       </div>
     </div>
 
@@ -535,7 +535,7 @@
     </div>
 
     <div class="setting-card">
-      <div class="setting-title">1セットの出題数</div>
+      <div class="setting-title">1セットの問題数</div>
       <div class="level-group">
         <button class="qcount-btn active" data-qcount="10" onclick="selectQuestionCount(10)">10問</button>
         <button class="qcount-btn" data-qcount="50" onclick="selectQuestionCount(50)">50問</button>
@@ -547,7 +547,7 @@
     </div>
 
     <div class="setting-card">
-      <div class="setting-title">音声読み上げ速度</div>
+      <div class="setting-title">読み上げ速度</div>
       <div class="level-group">
         <button class="speed-btn" data-rate="0.8" onclick="setSpeechRate(0.8)">0.8x</button>
         <button class="speed-btn active" data-rate="1.0" onclick="setSpeechRate(1.0)">1.0x</button>
@@ -556,7 +556,7 @@
     </div>
 
     <div class="setting-card">
-      <div class="setting-title">問題表示時の自動読み上げ（英単語）</div>
+      <div class="setting-title">出題時の自動読み上げ（英単語）</div>
       <div class="level-group">
         <button class="qspeak-btn active" data-qspeak="on" onclick="setQuestionAutoSpeak(true)">オン</button>
         <button class="qspeak-btn" data-qspeak="off" onclick="setQuestionAutoSpeak(false)">オフ</button>
@@ -564,7 +564,7 @@
     </div>
 
     <div class="setting-card">
-      <div class="setting-title">解答後の自動読み上げ（英文・英単語）</div>
+      <div class="setting-title">解答後の自動読み上げ</div>
       <div class="level-group">
         <button class="autospeak-btn active" data-autospeak="on" onclick="setAutoSpeak(true)">オン</button>
         <button class="autospeak-btn" data-autospeak="off" onclick="setAutoSpeak(false)">オフ</button>
@@ -572,7 +572,7 @@
     </div>
 
     <div class="setting-card">
-      <div class="setting-title">解答時の効果音（正解・不正解音）</div>
+      <div class="setting-title">正誤の効果音</div>
       <div class="level-group">
         <button class="sfx-btn active" data-sfx="on" onclick="setSoundEffects(true)">オン</button>
         <button class="sfx-btn" data-sfx="off" onclick="setSoundEffects(false)">オフ</button>
@@ -584,12 +584,12 @@
     <div class="reset-box">
       <div class="reset-box-title">モード別の習得履歴リセット</div>
       <div class="reset-list">
-        <button class="danger-outline-btn" onclick="resetSingleModeProgress('fill4')">① 空欄穴埋め（4択）をリセット</button>
-        <button class="danger-outline-btn" onclick="resetSingleModeProgress('flash')">② 空欄穴埋め（暗記）をリセット</button>
-        <button class="danger-outline-btn" onclick="resetSingleModeProgress('word2jp')">③ 英単語 → 日本語（4択）をリセット</button>
-        <button class="danger-outline-btn" onclick="resetSingleModeProgress('word2jp_flash')">④ 英単語 → 日本語（暗記）をリセット</button>
-        <button class="danger-outline-btn" onclick="resetSingleModeProgress('jp2word')">⑤ 日本語 → 英単語（4択）をリセット</button>
-        <button class="danger-outline-btn" onclick="resetSingleModeProgress('jp2word_flash')">⑥ 日本語 → 英単語（暗記）をリセット</button>
+        <button class="danger-outline-btn" onclick="resetSingleModeProgress('fill4')">① 例文穴埋め【4択】をリセット</button>
+        <button class="danger-outline-btn" onclick="resetSingleModeProgress('flash')">② 例文穴埋め【暗記】をリセット</button>
+        <button class="danger-outline-btn" onclick="resetSingleModeProgress('word2jp')">③ 英 → 日【4択】をリセット</button>
+        <button class="danger-outline-btn" onclick="resetSingleModeProgress('word2jp_flash')">④ 英 → 日【暗記】をリセット</button>
+        <button class="danger-outline-btn" onclick="resetSingleModeProgress('jp2word')">⑤ 日 → 英【4択】をリセット</button>
+        <button class="danger-outline-btn" onclick="resetSingleModeProgress('jp2word_flash')">⑥ 日 → 英【暗記】をリセット</button>
       </div>
     </div>
 
@@ -633,12 +633,12 @@
   };
 
   const MODE_LABELS = {
-    fill4: "① 空欄穴埋め（4択）",
-    flash: "② 空欄穴埋め（暗記）",
-    word2jp: "③ 英単語 → 日本語（4択）",
-    word2jp_flash: "④ 英単語 → 日本語（暗記）",
-    jp2word: "⑤ 日本語 → 英単語（4択）",
-    jp2word_flash: "⑥ 日本語 → 英単語（暗記）"
+    fill4: "① 例文穴埋め【4択】",
+    flash: "② 例文穴埋め【暗記】",
+    word2jp: "③ 英 → 日【4択】",
+    word2jp_flash: "④ 英 → 日【暗記】",
+    jp2word: "⑤ 日 → 英【4択】",
+    jp2word_flash: "⑥ 日 → 英【暗記】"
   };
 
   const LIST_PAGE_SIZE = 100;
