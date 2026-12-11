@@ -166,19 +166,21 @@
     .flash-meaning { font-size: 1rem; color: var(--text); margin-top: 8px; font-weight: 700; }
     .flash-judge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
     .btn-forgot, .btn-remembered {
-      padding: 12px 8px;
+      padding: 12px 10px;
       border-radius: 10px;
       font-size: 0.94rem;
       font-weight: 700;
       cursor: pointer;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 6px;
       line-height: 1.35;
     }
     .btn-forgot { background: #fee2e2; border: 2px solid #dc2626; color: #991b1b; }
     .btn-remembered { background: #dcfce7; border: 2px solid #16a34a; color: #14532d; }
+    .btn-judge-icon { font-size: 1rem; flex-shrink: 0; }
+    .btn-judge-texts { display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
     .btn-sub-label { font-size: 0.78rem; font-weight: 700; opacity: 0.9; }
     .speak-btn { display: inline-flex; align-items: center; gap: 6px; background: #eff6ff; color: var(--primary); border: 1px solid #93c5fd; padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; cursor: pointer; margin-top: 10px; }
     .options-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
@@ -301,7 +303,7 @@
         <p id="en-text" class="en-sentence"></p>
 
         <button id="fill4-speak-btn" class="speak-btn hidden" onclick="speakFullSentence()">
-          英文をもう一度聞く 🔊
+          英文を聞く 🔊
         </button>
 
         <div id="flash-answer-box" class="flash-answer-box hidden">
@@ -321,7 +323,7 @@
       <div id="word-card" class="question-card hidden" style="text-align: center;">
         <div id="single-word-text" class="single-word-title">word</div>
         <button id="single-speak-btn" class="speak-btn" onclick="speakAnswerWord()">
-          英単語を発音する 🔊
+          英単語を聴く 🔊
         </button>
 
         <div id="single-flash-answer-box" class="flash-answer-box hidden">
@@ -357,16 +359,20 @@
         </button>
         <div id="flash-judge-grid" class="flash-judge-grid">
           <button class="btn-forgot" onclick="judgeFlashcard(false)">
-            <span>❌ 覚えてない</span>
-            <span class="btn-sub-label">（後で復習）</span>
+            <span class="btn-judge-icon">❌</span>
+            <span class="btn-judge-texts">
+              <span>覚えてない</span>
+              <span class="btn-sub-label">（後で復習）</span>
+            </span>
           </button>
           <button class="btn-remembered" onclick="judgeFlashcard(true)">
-            <span>⭕ 覚えてる</span>
-            <span class="btn-sub-label">（完了）</span>
+            <span class="btn-judge-icon">⭕</span>
+            <span class="btn-judge-texts">
+              <span>覚えてる</span>
+              <span class="btn-sub-label">（完了）</span>
+            </span>
           </button>
         </div>
-      </div>
-    </div>
 
     <!-- セット完了画面 -->
     <div id="complete-box" class="complete-box hidden">
@@ -552,7 +558,7 @@
     </div>
 
     <div class="setting-card">
-      <div class="setting-title">問題表示時の自動読み上げ（英単語カテゴリー）</div>
+      <div class="setting-title">問題表示時の自動読み上げ（英単語）</div>
       <div class="level-group">
         <button class="qspeak-btn active" data-qspeak="on" onclick="setQuestionAutoSpeak(true)">オン</button>
         <button class="qspeak-btn" data-qspeak="off" onclick="setQuestionAutoSpeak(false)">オフ</button>
@@ -656,20 +662,62 @@
   let fastTimer = null;
   let audioCtx = null;
 
-  function ensureAudioContext() {
+  function playTone(isCorrect) {
+    if (!soundEffects) return;
     const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return null;
-    if (!audioCtx) audioCtx = new Ctx();
-    if (audioCtx.state === "suspended") {
-      audioCtx.resume();
+    if (!Ctx) return;
+
+    const ctx = new Ctx();
+    const now = ctx.currentTime + 0.01;
+
+    if (isCorrect) {
+      const osc1 = ctx.createOscillator();
+      const gain1 = ctx.createGain();
+      osc1.type = "sine";
+      osc1.frequency.setValueAtTime(987.77, now);
+      gain1.gain.setValueAtTime(0.001, now);
+      gain1.gain.linearRampToValueAtTime(0.22, now + 0.015);
+      gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      osc1.connect(gain1);
+      gain1.connect(ctx.destination);
+      osc1.start(now);
+      osc1.stop(now + 0.23);
+
+      const osc2 = ctx.createOscillator();
+      const gain2 = ctx.createGain();
+      osc2.type = "sine";
+      osc2.frequency.setValueAtTime(783.99, now + 0.14);
+      gain2.gain.setValueAtTime(0.001, now);
+      gain2.gain.setValueAtTime(0.001, now + 0.14);
+      gain2.gain.linearRampToValueAtTime(0.24, now + 0.155);
+      gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+      osc2.connect(gain2);
+      gain2.connect(ctx.destination);
+      osc2.start(now + 0.14);
+      osc2.stop(now + 0.60);
+
+      osc2.onended = () => ctx.close();
+    } else {
+      let lastOsc = null;
+      [0, 0.16].forEach((offset) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(150, now + offset);
+        gain.gain.setValueAtTime(0.001, now + offset);
+        gain.gain.linearRampToValueAtTime(0.16, now + offset + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.13);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + offset);
+        osc.stop(now + offset + 0.14);
+        lastOsc = osc;
+      });
+      if (lastOsc) lastOsc.onended = () => ctx.close();
     }
-    return audioCtx;
   }
 
   // 初回タップ時にオーディオロックを確実に解除
-  document.addEventListener("pointerdown", () => {
-    if (soundEffects) ensureAudioContext();
-  }, { passive: true });
 
   function playTone(isCorrect) {
     if (!soundEffects) return;
@@ -831,7 +879,6 @@
     document.querySelectorAll(".sfx-btn").forEach(btn => {
       btn.classList.toggle("active", (btn.dataset.sfx === "on") === enabled);
     });
-    if (enabled) playTone(true);
   }
 
   function selectQuestionCount(cnt) {
@@ -873,6 +920,7 @@
   function switchTab(tabName) {
     if (fastTimer) { clearTimeout(fastTimer); fastTimer = null; }
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+
     ["quiz", "list", "add", "settings", "reset"].forEach(name => {
       document.getElementById(`tab-${name}`).classList.toggle("active", name === tabName);
       document.getElementById(`view-${name}`).classList.toggle("hidden", name !== tabName);
