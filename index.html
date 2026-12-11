@@ -31,7 +31,7 @@
       justify-content: center;
       align-items: flex-start;
       min-height: 100vh;
-      padding: 12px;
+      padding: 12px 12px 55vh 12px;
     }
     .container {
       background: var(--card);
@@ -43,7 +43,7 @@
       border: 1px solid #e2e8f0;
     }
     @media (min-width: 600px) {
-      body { padding: 28px 16px; }
+      body { padding: 28px 16px 80px 16px; }
       .container { padding: 26px 30px; border-radius: 16px; }
     }
     .nav-tabs {
@@ -167,19 +167,35 @@
     .speak-btn { display: inline-flex; align-items: center; gap: 6px; background: #eff6ff; color: var(--primary); border: 1px solid #93c5fd; padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; cursor: pointer; margin-top: 10px; }
     .options-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
     @media (min-width: 560px) { .options-grid { grid-template-columns: 1fr 1fr; } }
-    .option-btn { background: #ffffff; border: 2px solid var(--border); border-radius: 10px; padding: 13px 14px; font-size: 1rem; font-weight: 700; color: var(--text); cursor: pointer; text-align: left; line-height: 1.4; }
-    .option-btn:hover:not(:disabled) { border-color: var(--primary); background: #eff6ff; }
+    .option-btn {
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      line-height: 1.4;
+      -webkit-tap-highlight-color: transparent;
+      outline: none;
+    }
+    @media (hover: hover) {
+      .option-btn:hover:not(:disabled) { border-color: var(--primary); background: #eff6ff; }
+    }
     .option-btn:disabled { cursor: default; }
-    .option-btn.correct { background: var(--correct-bg); border-color: var(--correct-border); color: var(--correct-text); }
-    .option-btn.wrong { background: var(--wrong-bg); border-color: var(--wrong-border); color: var(--wrong-text); }
+    .option-btn.correct { background: var(--correct-bg) !important; border-color: var(--correct-border) !important; color: var(--correct-text) !important; }
+    .option-btn.wrong { background: var(--wrong-bg) !important; border-color: var(--wrong-border) !important; color: var(--wrong-text) !important; }
     .choice-top-row { display: flex; align-items: baseline; }
     .choice-jp-sub { display: inline-block; margin-left: 8px; font-size: 0.86rem; font-weight: 600; opacity: 0.92; }
     @media (max-width: 559px) {
-      .choice-jp-sub { display: block; margin-left: 0; margin-top: 4px; text-align: left; }
+      .choice-jp-sub { display: block; margin-left: 26px; margin-top: 4px; text-align: left; }
     }
-    .key-hint { display: inline-block; background: #f1f5f9; color: var(--sub-text); border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.72rem; padding: 1px 6px; margin-right: 6px; flex-shrink: 0; }
+    .key-hint { display: inline-block; width: 20px; text-align: center; background: #f1f5f9; color: var(--sub-text); border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.72rem; padding: 1px 0; margin-right: 6px; flex-shrink: 0; }
     .feedback-area { margin-bottom: 14px; }
     .feedback-box { text-align: center; font-size: 1.02rem; font-weight: 700; line-height: 1.5; }
+    .feedback-wrong-sub { font-size: 0.95rem; margin-top: 2px; }
     .feedback-example { margin-top: 8px; padding: 10px 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; text-align: left; font-size: 0.88rem; font-weight: 600; color: var(--text); line-height: 1.5; }
     .feedback-example-jp { color: var(--sub-text); font-size: 0.84rem; margin-top: 4px; }
     .primary-btn, .secondary-btn { width: 100%; padding: 14px; border: none; border-radius: 10px; font-size: 1rem; font-weight: 700; color: #ffffff; cursor: pointer; }
@@ -353,7 +369,6 @@
       </div>
     </div>
   </section>
-
   <section id="view-list" class="view-section hidden">
     <div class="list-header">
       <h2>登録単語一覧</h2>
@@ -613,35 +628,58 @@
   let fastTimer = null;
   let audioCtx = null;
 
+  function ensureAudioContext() {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+    return audioCtx;
+  }
+
+  // 初回タップ時にオーディオロックを確実に解除
+  document.addEventListener("pointerdown", () => {
+    if (soundEffects) ensureAudioContext();
+  }, { passive: true });
+
   function playTone(isCorrect) {
     if (!soundEffects) return;
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return;
-    if (!audioCtx) audioCtx = new Ctx();
-    if (audioCtx.state === "suspended") audioCtx.resume();
+    const ctx = ensureAudioContext();
+    if (!ctx) return;
 
-    const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
+    const triggerSound = () => {
+      const now = ctx.currentTime + 0.01;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
 
-    if (isCorrect) {
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(660, now);
-      osc.frequency.setValueAtTime(880, now + 0.09);
-      gain.gain.setValueAtTime(0.16, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-      osc.start(now);
-      osc.stop(now + 0.29);
+      if (isCorrect) {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(660, now);
+        osc.frequency.setValueAtTime(880, now + 0.09);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.22, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
+        osc.start(now);
+        osc.stop(now + 0.31);
+      } else {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(195, now);
+        osc.frequency.setValueAtTime(140, now + 0.12);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.25, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
+        osc.start(now);
+        osc.stop(now + 0.31);
+      }
+    };
+
+    if (ctx.state === "suspended") {
+      ctx.resume().then(triggerSound);
     } else {
-      osc.type = "sawtooth";
-      osc.frequency.setValueAtTime(190, now);
-      osc.frequency.setValueAtTime(145, now + 0.12);
-      gain.gain.setValueAtTime(0.13, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-      osc.start(now);
-      osc.stop(now + 0.29);
+      triggerSound();
     }
   }
 
@@ -681,25 +719,33 @@
     return arr;
   }
 
-  function speakText(text) {
+  function speakText(text, delayMs = 0) {
     if (!("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = "en-US";
-    utter.rate = speechRate;
-    window.speechSynthesis.speak(utter);
+    const run = () => {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "en-US";
+      utter.rate = speechRate;
+      window.speechSynthesis.speak(utter);
+    };
+    if (delayMs > 0) {
+      setTimeout(run, delayMs);
+    } else {
+      run();
+    }
   }
 
-  function speakAnswerWord() {
+  function speakAnswerWord(delayMs = 0) {
     const q = currentQueue[currentIndex];
-    if (q) speakText(q.ans);
+    if (q) speakText(q.ans, delayMs);
   }
 
-  function speakFullSentence() {
+  function speakFullSentence(delayMs = 0) {
     const q = currentQueue[currentIndex];
     if (!q) return;
-    speakText(q.en.replace(/_{3,}/, q.ans));
+    speakText(q.en.replace(/_{3,}/, q.ans), delayMs);
   }
+
   function setPaceMode(mode) {
     paceMode = mode;
     localStorage.setItem("toeic_pace_mode", mode);
@@ -738,6 +784,7 @@
     document.querySelectorAll(".sfx-btn").forEach(btn => {
       btn.classList.toggle("active", (btn.dataset.sfx === "on") === enabled);
     });
+    if (enabled) playTone(true);
   }
 
   function selectQuestionCount(cnt) {
@@ -823,13 +870,18 @@
   function scrollStatusBarTop() {
     const bar = document.getElementById("status-bar");
     if (bar && window.innerWidth <= 640) {
-      bar.scrollIntoView({ behavior: "smooth", block: "start" });
+      const y = bar.getBoundingClientRect().top + window.scrollY - 6;
+      window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
     }
   }
 
   function renderQuestion() {
     if (fastTimer) { clearTimeout(fastTimer); fastTimer = null; }
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    if (document.activeElement && document.activeElement.blur) {
+      document.activeElement.blur();
+    }
+
     const q = currentQueue[currentIndex];
     const allWords = getWords();
 
@@ -855,10 +907,9 @@
 
       if (isFlashMode) {
         document.getElementById("reveal-btn").classList.remove("hidden");
-        scrollStatusBarTop();
       } else {
         document.getElementById("feedback-area").classList.add("hidden");
-        document.getElementById("feedback-box").textContent = "";
+        document.getElementById("feedback-box").innerHTML = "";
         document.getElementById("feedback-example").classList.add("hidden");
         document.getElementById("next-btn").classList.add("hidden");
         renderFourChoices(q, allWords, "ans");
@@ -875,15 +926,16 @@
 
       if (isFlashMode) {
         document.getElementById("reveal-btn").classList.remove("hidden");
-        scrollStatusBarTop();
       } else {
         document.getElementById("feedback-area").classList.add("hidden");
-        document.getElementById("feedback-box").textContent = "";
+        document.getElementById("feedback-box").innerHTML = "";
         document.getElementById("feedback-example").classList.add("hidden");
         document.getElementById("next-btn").classList.add("hidden");
         renderFourChoices(q, allWords, isEnPrompt ? "meaning" : "ans");
       }
     }
+
+    scrollStatusBarTop();
   }
   function renderFourChoices(q, allWords, field) {
     const targetVal = q[field];
@@ -923,6 +975,7 @@
   }
 
   function checkFourChoice(selectedBtn, selectedVal, correctVal, q) {
+    if (selectedBtn.blur) selectedBtn.blur();
     const allBtns = document.querySelectorAll(".option-btn");
     allBtns.forEach(b => {
       b.disabled = true;
@@ -937,12 +990,15 @@
     const isCorrect = (selectedVal === correctVal);
     playTone(isCorrect);
 
+    // 効果音と重ならないよう読み上げは220msずらす
+    const speechDelay = soundEffects ? 220 : 0;
+
     if (currentStudyMode === "fill4") {
       document.getElementById("blank-target").textContent = q.ans;
       document.getElementById("fill4-speak-btn").classList.remove("hidden");
-      if (autoSpeak) speakFullSentence();
+      if (autoSpeak) speakFullSentence(speechDelay);
     } else if (currentStudyMode === "jp2word") {
-      if (autoSpeak) speakAnswerWord();
+      if (autoSpeak) speakAnswerWord(speechDelay);
     }
 
     const feedbackArea = document.getElementById("feedback-area");
@@ -953,7 +1009,7 @@
 
     if (isCorrect) {
       selectedBtn.classList.add("correct");
-      feedback.textContent = "⭕ 正解！";
+      feedback.innerHTML = `<div>⭕ 正解！</div>`;
       feedback.style.color = "var(--correct-border)";
       saveDoneId(q.id);
 
@@ -964,7 +1020,7 @@
       }
     } else {
       selectedBtn.classList.add("wrong");
-      feedback.textContent = `❌ 不正解（正解: ${correctVal}）`;
+      feedback.innerHTML = `<div>❌ 不正解</div><div class="feedback-wrong-sub">（正解: ${correctVal}）</div>`;
       feedback.style.color = "var(--wrong-border)";
       allBtns.forEach(b => {
         if (b.dataset.val === correctVal) b.classList.add("correct");
@@ -1017,7 +1073,6 @@
     }
     nextQuestion();
   }
-
   function nextQuestion() {
     if (fastTimer) { clearTimeout(fastTimer); fastTimer = null; }
     currentIndex++;
@@ -1238,6 +1293,8 @@
         return `<span class="mode-chip${done ? " done" : ""}">${nums[i]}${done ? "済" : ""}</span>`;
       }).join("");
 
+      const filledEn = w.en.replace(/_{3,}/, `<strong>${w.ans}</strong>`);
+
       const card = document.createElement("div");
       card.className = "word-card-item";
       card.innerHTML = `
@@ -1249,7 +1306,7 @@
           </div>
           <div class="word-card-ans">${w.ans}</div>
           <div class="word-card-meaning">${w.meaning}</div>
-          <div class="word-card-en">${w.en}</div>
+          <div class="word-card-en">${filledEn}</div>
           <div class="word-card-jp">${w.jp}</div>
           <div class="mode-chips">${chips}</div>
         </div>
@@ -1271,7 +1328,6 @@
 
     updateSelectedCount();
   }
-
   function toggleAllWordChecks(checked) {
     document.querySelectorAll(".word-item-check").forEach(cb => {
       cb.checked = checked;
