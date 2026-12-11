@@ -141,13 +141,11 @@
     .mode-badge.review { background: var(--wrong-bg); color: var(--wrong-border); }
     .progress-stats { order: 2; font-size: 0.78rem; font-weight: 700; color: var(--sub-text); margin-left: auto; white-space: nowrap; }
     .question-header { order: 3; width: 100%; display: flex; align-items: center; gap: 6px; margin-top: 2px; }
-
     @media (min-width: 600px), (orientation: landscape) {
       .quiz-meta-bar { flex-wrap: nowrap; }
       .question-header { order: 2; width: auto; margin-top: 0; margin-left: 4px; }
       .progress-stats { order: 3; margin-left: auto; }
     }
-
     .q-counter { font-size: 0.86rem; font-weight: 700; color: var(--sub-text); }
     .pos-badge { background: #e2e8f0; color: #334155; font-size: 0.78rem; font-weight: 700; padding: 3px 9px; border-radius: 6px; }
     .lvl-badge { font-size: 0.78rem; font-weight: 700; padding: 3px 9px; border-radius: 6px; color: #ffffff; }
@@ -297,13 +295,12 @@
     </div>
 
     <div id="quiz-box">
-      <!-- モード①・②用の例文カード -->
       <div id="sentence-card" class="question-card">
         <p id="jp-text" class="jp-sentence"></p>
         <p id="en-text" class="en-sentence"></p>
 
         <button id="fill4-speak-btn" class="speak-btn hidden" onclick="speakFullSentence()">
-          英文を聞く 🔊
+          英文を聴く 🔊
         </button>
 
         <div id="flash-answer-box" class="flash-answer-box hidden">
@@ -313,13 +310,12 @@
           <div id="flash-meaning-text" class="flash-meaning"></div>
           <div style="margin-top: 8px;">
             <button class="speak-btn" style="margin-top:0;" onclick="speakFullSentence()">
-              例文全体を発音 🔊
+              英文を聴く 🔊
             </button>
           </div>
         </div>
       </div>
 
-      <!-- モード③〜⑥用の単語・意味カード -->
       <div id="word-card" class="question-card hidden" style="text-align: center;">
         <div id="single-word-text" class="single-word-title">word</div>
         <button id="single-speak-btn" class="speak-btn" onclick="speakAnswerWord()">
@@ -334,13 +330,12 @@
           <div style="margin-top: 10px; font-size: 0.88rem; color: var(--sub-text);" id="single-flash-example"></div>
           <div style="margin-top: 8px;">
             <button class="speak-btn" style="margin-top:0;" onclick="speakFullSentence()">
-              例文全体を発音 🔊
+              英文を聴く 🔊
             </button>
           </div>
         </div>
       </div>
 
-      <!-- 4択エリア：問題文と選択肢の間に正誤表示・次へボタンを配置 -->
       <div id="four-choice-area">
         <div id="feedback-area" class="feedback-area hidden">
           <div id="feedback-box" class="feedback-box"></div>
@@ -352,7 +347,6 @@
         <div id="options-grid" class="options-grid"></div>
       </div>
 
-      <!-- 暗記エリア：「答えを見る」の下に最初から「覚えてない」「覚えてる」を2段表記で配置 -->
       <div id="flashcard-area" class="hidden">
         <button id="reveal-btn" class="primary-btn" onclick="revealFlashAnswer()">
           答えを見る
@@ -373,8 +367,9 @@
             </span>
           </button>
         </div>
+      </div>
+    </div>
 
-    <!-- セット完了画面 -->
     <div id="complete-box" class="complete-box hidden">
       <h2 id="complete-title">セット完了！</h2>
       <p id="complete-desc"></p>
@@ -428,6 +423,7 @@
         <option value="代名詞">代名詞</option>
         <option value="助動詞">助動詞</option>
       </select>
+    </div>
 
     <input
       type="search"
@@ -660,75 +656,17 @@
   let wrongList = [];
   let currentIndex = 0;
   let fastTimer = null;
-  let audioCtx = null;
 
   function playTone(isCorrect) {
     if (!soundEffects) return;
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return;
-
-    const ctx = new Ctx();
-    const now = ctx.currentTime + 0.01;
-
-    if (isCorrect) {
-      const osc1 = ctx.createOscillator();
-      const gain1 = ctx.createGain();
-      osc1.type = "sine";
-      osc1.frequency.setValueAtTime(987.77, now);
-      gain1.gain.setValueAtTime(0.001, now);
-      gain1.gain.linearRampToValueAtTime(0.22, now + 0.015);
-      gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-      osc1.connect(gain1);
-      gain1.connect(ctx.destination);
-      osc1.start(now);
-      osc1.stop(now + 0.23);
-
-      const osc2 = ctx.createOscillator();
-      const gain2 = ctx.createGain();
-      osc2.type = "sine";
-      osc2.frequency.setValueAtTime(783.99, now + 0.14);
-      gain2.gain.setValueAtTime(0.001, now);
-      gain2.gain.setValueAtTime(0.001, now + 0.14);
-      gain2.gain.linearRampToValueAtTime(0.24, now + 0.155);
-      gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
-      osc2.connect(gain2);
-      gain2.connect(ctx.destination);
-      osc2.start(now + 0.14);
-      osc2.stop(now + 0.60);
-
-      osc2.onended = () => ctx.close();
-    } else {
-      let lastOsc = null;
-      [0, 0.16].forEach((offset) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(150, now + offset);
-        gain.gain.setValueAtTime(0.001, now + offset);
-        gain.gain.linearRampToValueAtTime(0.16, now + offset + 0.01);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.13);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now + offset);
-        osc.stop(now + offset + 0.14);
-        lastOsc = osc;
-      });
-      if (lastOsc) lastOsc.onended = () => ctx.close();
-    }
-  }
-
-  // 初回タップ時にオーディオロックを確実に解除
-
-  function playTone(isCorrect) {
-    if (!soundEffects) return;
-    const ctx = ensureAudioContext();
-    if (!ctx) return;
-
-    const triggerSound = () => {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      if (ctx.state === "suspended") ctx.resume();
       const now = ctx.currentTime + 0.01;
 
       if (isCorrect) {
-        // 1音目：ピン（B5: 987.77Hz）
         const osc1 = ctx.createOscillator();
         const gain1 = ctx.createGain();
         osc1.type = "sine";
@@ -741,7 +679,6 @@
         osc1.start(now);
         osc1.stop(now + 0.23);
 
-        // 2音目：ポーン（G5: 783.99Hz）
         const osc2 = ctx.createOscillator();
         const gain2 = ctx.createGain();
         osc2.type = "sine";
@@ -753,8 +690,10 @@
         gain2.connect(ctx.destination);
         osc2.start(now + 0.14);
         osc2.stop(now + 0.60);
+
+        osc2.onended = () => { try { ctx.close(); } catch (e) {} };
       } else {
-        // 不正解：ブブー（低めの2連音）
+        let lastOsc = null;
         [0, 0.16].forEach((offset) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
@@ -767,15 +706,13 @@
           gain.connect(ctx.destination);
           osc.start(now + offset);
           osc.stop(now + offset + 0.14);
+          lastOsc = osc;
         });
+        if (lastOsc) {
+          lastOsc.onended = () => { try { ctx.close(); } catch (e) {} };
+        }
       }
-    };
-
-    if (ctx.state === "suspended") {
-      ctx.resume().then(triggerSound);
-    } else {
-      triggerSound();
-    }
+    } catch (e) {}
   }
 
   function getWords() {
@@ -840,7 +777,6 @@
     if (!q) return;
     speakText(q.en.replace(/_{3,}/, q.ans), delayMs);
   }
-
   function setPaceMode(mode) {
     paceMode = mode;
     localStorage.setItem("toeic_pace_mode", mode);
@@ -896,7 +832,7 @@
     const doneIds = getDoneIds(currentStudyMode);
     const doneCount = doneIds.filter(id => targetWords.some(w => w.id === id)).length;
     const lvlLabel = selectedQuizLevel === "ALL" ? "全レベル" : `${selectedQuizLevel}点`;
-    document.getElementById("progress-stats").textContent = `[${lvlLabel} / ${questionsPerSet}問] 習得: ${doneCount} / ${targetWords.length}`;
+    document.getElementById("progress-stats").textContent = `[${lvlLabel}/${questionsPerSet}問] 習得:${doneCount}/${targetWords.length}`;
     document.getElementById("total-badge").textContent = allWords.length;
   }
 
@@ -920,7 +856,6 @@
   function switchTab(tabName) {
     if (fastTimer) { clearTimeout(fastTimer); fastTimer = null; }
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-
     ["quiz", "list", "add", "settings", "reset"].forEach(name => {
       document.getElementById(`tab-${name}`).classList.toggle("active", name === tabName);
       document.getElementById(`view-${name}`).classList.toggle("hidden", name !== tabName);
@@ -1086,7 +1021,6 @@
     const isCorrect = (selectedVal === correctVal);
     playTone(isCorrect);
 
-    // 効果音と重ならないよう読み上げは220msずらす
     const speechDelay = soundEffects ? 220 : 0;
 
     if (currentStudyMode === "fill4") {
@@ -1204,7 +1138,7 @@
     currentIndex = 0;
     setModeBadge(true);
     document.getElementById("quiz-box").classList.remove("hidden");
-    document.getElementById("question-header").classList.add("hidden");
+    document.getElementById("question-header").classList.remove("hidden");
     document.getElementById("complete-box").classList.add("hidden");
     renderQuestion();
   }
