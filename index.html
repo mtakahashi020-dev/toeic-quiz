@@ -272,6 +272,62 @@
     }
 
     .hidden { display: none !important; }
+    .custom-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+    .custom-modal-box {
+      background: #ffffff;
+      width: 100%;
+      max-width: 380px;
+      border-radius: 14px;
+      padding: 20px 18px;
+      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.2);
+      border: 1px solid #e2e8f0;
+      text-align: center;
+    }
+    .custom-modal-msg {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.6;
+      margin-bottom: 18px;
+      white-space: pre-line;
+    }
+    .custom-modal-btns {
+      display: flex;
+      gap: 10px;
+    }
+    .custom-modal-btns button {
+      flex: 1;
+      padding: 11px 10px;
+      border-radius: 9px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .modal-btn-cancel {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--sub-text);
+    }
+    .modal-btn-ok {
+      background: var(--primary);
+      border: none;
+      color: #ffffff;
+    }
+    .modal-btn-danger {
+      background: #dc2626;
+      border: none;
+      color: #ffffff;
+    }
+
   </style>
 </head>
 <body>
@@ -615,6 +671,13 @@
     </div>
   </section>
 </div>
+<div id="custom-modal" class="custom-modal-overlay hidden">
+  <div class="custom-modal-box">
+    <div id="custom-modal-msg" class="custom-modal-msg"></div>
+    <div id="custom-modal-btns" class="custom-modal-btns"></div>
+  </div>
+</div>
+
 <script>
   const DEFAULT_WORDS = [
     { id: 1, level: "600", pos: "動詞", ans: "commence", meaning: "開始する、始まる", jp: "会議は午後3時に開始する予定です。", en: "The meeting is scheduled to ___ at 3:00 PM." },
@@ -1232,7 +1295,7 @@
     ].join("\u0000");
   }
 
-  function addSingleWord() {
+  async function addSingleWord() {
     const level = document.getElementById("input-level").value;
     const pos = document.getElementById("input-pos").value;
     const ans = document.getElementById("input-ans").value.trim();
@@ -1241,11 +1304,11 @@
     const en = document.getElementById("input-en").value.trim();
 
     if (!ans || !meaning || !jp || !en) {
-      alert("すべての項目を入力してください。");
+      await showAppDialog("すべての項目を入力してください。");
       return;
     }
     if (!/_{3,}/.test(en)) {
-      alert("英文の空欄にしたい箇所に ___ （アンダースコア3つ以上）を入れてください。");
+      await showAppDialog("英文の空欄にしたい箇所に ___ （アンダースコア3つ以上）を入れてください。");
       return;
     }
 
@@ -1253,7 +1316,7 @@
     const entry = { level, pos, ans, meaning, jp, en };
     const keySet = new Set(words.map(makeWordKey));
     if (keySet.has(makeWordKey(entry))) {
-      alert("同じ内容の単語がすでに登録されています。");
+      await showAppDialog("同じ内容の単語がすでに登録されています。");
       return;
     }
 
@@ -1265,12 +1328,15 @@
     document.getElementById("input-meaning").value = "";
     document.getElementById("input-jp").value = "";
     document.getElementById("input-en").value = "";
-    alert(`「${ans}」（${level}点 / ${pos}）を登録しました！`);
+    await showAppDialog(`「${ans}」（${level}点 / ${pos}）を登録しました！`);
   }
 
-  function addCsvWords() {
+  async function addCsvWords() {
     const raw = document.getElementById("input-csv").value.trim();
-    if (!raw) return alert("CSVデータを入力してください。");
+    if (!raw) {
+      await showAppDialog("CSVデータを入力してください。");
+      return;
+    }
 
     const lines = raw.split(/\r?\n/);
     const words = getWords();
@@ -1299,13 +1365,13 @@
     });
 
     if (addedCount === 0 && skippedCount === 0) {
-      alert("登録できる行がありませんでした。\n書式：レベル,品詞,正解単語,単語の意味,例文の日本語訳,英文(___) を確認してください。");
+      await showAppDialog("登録できる行がありませんでした。\n書式：レベル,品詞,正解単語,単語の意味,例文の日本語訳,英文(___) を確認してください。");
       return;
     }
 
     saveWords(words);
     document.getElementById("input-csv").value = "";
-    alert(`${addedCount} 件を登録しました（重複スキップ: ${skippedCount} 件）。`);
+    await showAppDialog(`${addedCount} 件を登録しました（重複スキップ: ${skippedCount} 件）。`);
   }
 
   function filterList(lvl) {
@@ -1409,10 +1475,14 @@
     if (el) el.textContent = checked;
   }
 
-  function deleteSelectedWords() {
+  async function deleteSelectedWords() {
     const ids = Array.from(document.querySelectorAll(".word-item-check:checked")).map(cb => parseInt(cb.value, 10));
-    if (ids.length === 0) return alert("削除する単語にチェックを入れてください。");
-    if (!confirm(`選択した ${ids.length} 件の単語を削除しますか？`)) return;
+    if (ids.length === 0) {
+      await showAppDialog("削除する単語にチェックを入れてください。");
+      return;
+    }
+    const ok = await showAppDialog(`選択した ${ids.length} 件の単語を削除しますか？`, true, true);
+    if (!ok) return;
 
     const idSet = new Set(ids);
     saveWords(getWords().filter(w => !idSet.has(w.id)));
@@ -1435,30 +1505,66 @@
     URL.revokeObjectURL(url);
   }
 
-  function resetSingleModeProgress(modeKey) {
+  function showAppDialog(message, isConfirm = false, isDanger = false) {
+    return new Promise((resolve) => {
+      const overlay = document.getElementById("custom-modal");
+      const msgEl = document.getElementById("custom-modal-msg");
+      const btnsEl = document.getElementById("custom-modal-btns");
+
+      msgEl.textContent = message;
+      btnsEl.innerHTML = "";
+
+      const close = (result) => {
+        overlay.classList.add("hidden");
+        resolve(result);
+      };
+
+      if (isConfirm) {
+        const cancelBtn = document.createElement("button");
+        cancelBtn.className = "modal-btn-cancel";
+        cancelBtn.textContent = "キャンセル";
+        cancelBtn.onclick = () => close(false);
+        btnsEl.appendChild(cancelBtn);
+      }
+
+      const okBtn = document.createElement("button");
+      okBtn.className = isDanger ? "modal-btn-danger" : "modal-btn-ok";
+      okBtn.textContent = isConfirm ? "実行する" : "OK";
+      okBtn.onclick = () => close(true);
+      btnsEl.appendChild(okBtn);
+
+      overlay.classList.remove("hidden");
+      okBtn.focus();
+    });
+  }
+
+  async function resetSingleModeProgress(modeKey) {
     const label = MODE_LABELS[modeKey] || modeKey;
-    if (!confirm(`「${label}」の習得履歴だけをリセットしますか？`)) return;
+    const ok = await showAppDialog(`「${label}」の習得履歴だけをリセットしますか？`, true, true);
+    if (!ok) return;
     localStorage.removeItem(STORAGE_DONE_KEYS[modeKey]);
     updateStats();
     renderWordTable(false);
-    alert(`「${label}」の習得履歴をリセットしました。`);
+    await showAppDialog(`「${label}」の習得履歴をリセットしました。`);
   }
 
-  function resetProgressOnly() {
-    if (!confirm("6モードすべての習得履歴を一括リセットしますか？")) return;
+  async function resetProgressOnly() {
+    const ok = await showAppDialog("6モードすべての習得履歴を一括リセットしますか？", true, true);
+    if (!ok) return;
     Object.values(STORAGE_DONE_KEYS).forEach(k => localStorage.removeItem(k));
     updateStats();
     renderWordTable(false);
-    alert("全6モードの学習履歴をリセットしました。");
+    await showAppDialog("全6モードの学習履歴をリセットしました。");
   }
 
-  function resetAllData() {
-    if (!confirm("初期データに戻しますか？（手動で追加した単語は消去されます）")) return;
+  async function resetAllData() {
+    const ok = await showAppDialog("初期データに戻しますか？\n（手動で追加した単語は消去されます）", true, true);
+    if (!ok) return;
     localStorage.removeItem(STORAGE_WORDS_KEY);
     Object.values(STORAGE_DONE_KEYS).forEach(k => localStorage.removeItem(k));
     updateStats();
     renderWordTable(true);
-    alert("初期データに戻しました。");
+    await showAppDialog("初期データに戻しました。");
   }
 
   document.addEventListener("touchmove", (e) => {
