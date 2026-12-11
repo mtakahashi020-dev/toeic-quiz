@@ -127,11 +127,27 @@
       color: #ffffff;
       border-color: var(--primary);
     }
-    .status-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; scroll-margin-top: 10px; }
-    .mode-badge { background: #dbeafe; color: var(--primary); font-weight: 700; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; }
+    .quiz-meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      scroll-margin-top: 10px;
+    }
+    .status-bar { display: contents; }
+    .mode-badge { order: 1; background: #dbeafe; color: var(--primary); font-weight: 700; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; }
     .mode-badge.review { background: var(--wrong-bg); color: var(--wrong-border); }
-    .progress-stats { font-size: 0.85rem; font-weight: 700; color: var(--sub-text); }
-    .question-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .progress-stats { order: 2; font-size: 0.82rem; font-weight: 700; color: var(--sub-text); margin-left: auto; }
+    .question-header { order: 3; width: 100%; display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+
+    @media (min-width: 600px), (orientation: landscape) {
+      .quiz-meta-bar { flex-wrap: nowrap; }
+      .question-header { order: 2; width: auto; margin-top: 0; margin-left: 4px; }
+      .progress-stats { order: 3; margin-left: auto; }
+    }
+
     .q-counter { font-size: 0.86rem; font-weight: 700; color: var(--sub-text); }
     .pos-badge { background: #e2e8f0; color: #334155; font-size: 0.78rem; font-weight: 700; padding: 3px 9px; border-radius: 6px; }
     .lvl-badge { font-size: 0.78rem; font-weight: 700; padding: 3px 9px; border-radius: 6px; color: #ffffff; }
@@ -266,18 +282,19 @@
       </select>
     </div>
 
-    <div id="status-bar" class="status-bar">
-      <span id="mode-badge" class="mode-badge">通常出題モード</span>
-      <span id="progress-stats" class="progress-stats">習得済み: 0 / 0</span>
-    </div>
-
-    <div id="quiz-box">
-      <div class="question-header">
+    <div id="quiz-meta-bar" class="quiz-meta-bar">
+      <div id="status-bar" class="status-bar">
+        <span id="mode-badge" class="mode-badge">通常出題</span>
+        <span id="progress-stats" class="progress-stats">習得: 0 / 0</span>
+      </div>
+      <div id="question-header" class="question-header">
         <span id="question-counter" class="q-counter">第 1 / 10 問</span>
         <span id="level-badge" class="lvl-badge lvl-600">600点</span>
         <span id="pos-badge" class="pos-badge">品詞</span>
       </div>
+    </div>
 
+    <div id="quiz-box">
       <!-- モード①・②用の例文カード -->
       <div id="sentence-card" class="question-card">
         <p id="jp-text" class="jp-sentence"></p>
@@ -893,13 +910,13 @@
 
   function setModeBadge(isReview) {
     const badge = document.getElementById("mode-badge");
-    badge.textContent = isReview ? "🔥 弱点復習モード" : "通常出題モード";
+    badge.textContent = isReview ? "🔥 弱点復習" : "通常出題";
     badge.className = isReview ? "mode-badge review" : "mode-badge";
   }
 
   function scrollStatusBarTop() {
-    const bar = document.getElementById("status-bar");
-    if (bar && window.innerWidth <= 640) {
+    const bar = document.getElementById("quiz-meta-bar");
+    if (bar && window.innerWidth <= 900) {
       const y = bar.getBoundingClientRect().top + window.scrollY - 6;
       window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
     }
