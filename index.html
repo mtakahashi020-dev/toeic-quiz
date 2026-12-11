@@ -1089,8 +1089,15 @@
       document.getElementById("flash-answer-box").classList.remove("hidden");
       if (autoSpeak) speakFullSentence();
     } else {
+      const meaningEl = document.getElementById("single-flash-meaning-text");
       document.getElementById("single-flash-ans-text").textContent = q.ans;
-      document.getElementById("single-flash-meaning-text").textContent = `意味：${q.meaning}`;
+      if (currentStudyMode === "jp2word_flash") {
+        meaningEl.textContent = "";
+        meaningEl.classList.add("hidden");
+      } else {
+        meaningEl.textContent = `意味：${q.meaning}`;
+        meaningEl.classList.remove("hidden");
+      }
       document.getElementById("single-flash-example").innerHTML = `${q.en.replace(/_{3,}/, `<strong>${q.ans}</strong>`)}<br>${q.jp}`;
       document.getElementById("single-flash-answer-box").classList.remove("hidden");
       if (currentStudyMode === "jp2word_flash" && autoSpeak) {
