@@ -881,6 +881,7 @@
   }
 
   function startQuiz(isInitialLoad = true) {
+    window.scrollTo(0, 0);
     if (fastTimer) { clearTimeout(fastTimer); fastTimer = null; }
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     updateStats();
@@ -1164,6 +1165,7 @@
   }
 
   function startWrongReview() {
+    window.scrollTo(0, 0);
     if (wrongList.length === 0) return startQuiz();
     currentQueue = shuffle(wrongList);
     wrongList = [];
