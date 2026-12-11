@@ -31,7 +31,7 @@
       justify-content: center;
       align-items: flex-start;
       min-height: 100vh;
-      padding: 12px 12px 55vh 12px;
+      padding: 12px;
     }
     .container {
       background: var(--card);
@@ -39,12 +39,12 @@
       max-width: 780px;
       border-radius: 14px;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
-      padding: 16px;
+      padding: 16px 16px 160px 16px;
       border: 1px solid #e2e8f0;
     }
     @media (min-width: 600px) {
-      body { padding: 28px 16px 80px 16px; }
-      .container { padding: 26px 30px; border-radius: 16px; }
+      body { padding: 28px 16px 60px 16px; }
+      .container { padding: 26px 30px 40px 30px; border-radius: 16px; }
     }
     .nav-tabs {
       display: grid;
@@ -398,8 +398,13 @@
         <option value="名詞">名詞</option>
         <option value="形容詞">形容詞</option>
         <option value="副詞">副詞</option>
+        <option value="前置詞">前置詞</option>
+        <option value="接続詞">接続詞</option>
+        <option value="接続副詞">接続副詞</option>
+        <option value="熟語">熟語</option>
+        <option value="代名詞">代名詞</option>
+        <option value="助動詞">助動詞</option>
       </select>
-    </div>
 
     <input
       type="search"
@@ -444,6 +449,12 @@
             <option value="名詞">名詞</option>
             <option value="形容詞">形容詞</option>
             <option value="副詞">副詞</option>
+            <option value="前置詞">前置詞</option>
+            <option value="接続詞">接続詞</option>
+            <option value="接続副詞">接続副詞</option>
+            <option value="熟語">熟語</option>
+            <option value="代名詞">代名詞</option>
+            <option value="助動詞">助動詞</option>
           </select>
         </div>
         <div class="form-group">
@@ -650,29 +661,48 @@
 
     const triggerSound = () => {
       const now = ctx.currentTime + 0.01;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.connect(gain);
-      gain.connect(ctx.destination);
 
       if (isCorrect) {
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(660, now);
-        osc.frequency.setValueAtTime(880, now + 0.09);
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.22, now + 0.01);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
-        osc.start(now);
-        osc.stop(now + 0.31);
+        // 1音目：ピン（B5: 987.77Hz）
+        const osc1 = ctx.createOscillator();
+        const gain1 = ctx.createGain();
+        osc1.type = "sine";
+        osc1.frequency.setValueAtTime(987.77, now);
+        gain1.gain.setValueAtTime(0.001, now);
+        gain1.gain.linearRampToValueAtTime(0.22, now + 0.015);
+        gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc1.connect(gain1);
+        gain1.connect(ctx.destination);
+        osc1.start(now);
+        osc1.stop(now + 0.23);
+
+        // 2音目：ポーン（G5: 783.99Hz）
+        const osc2 = ctx.createOscillator();
+        const gain2 = ctx.createGain();
+        osc2.type = "sine";
+        osc2.frequency.setValueAtTime(783.99, now + 0.14);
+        gain2.gain.setValueAtTime(0.001, now + 0.14);
+        gain2.gain.linearRampToValueAtTime(0.24, now + 0.155);
+        gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+        osc2.connect(gain2);
+        gain2.connect(ctx.destination);
+        osc2.start(now + 0.14);
+        osc2.stop(now + 0.60);
       } else {
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(195, now);
-        osc.frequency.setValueAtTime(140, now + 0.12);
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.25, now + 0.01);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
-        osc.start(now);
-        osc.stop(now + 0.31);
+        // 不正解：ブブー（低めの2連音）
+        [0, 0.16].forEach((offset) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(150, now + offset);
+          gain.gain.setValueAtTime(0.001, now + offset);
+          gain.gain.linearRampToValueAtTime(0.16, now + offset + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.13);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.14);
+        });
       }
     };
 
