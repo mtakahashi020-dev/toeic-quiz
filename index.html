@@ -377,7 +377,7 @@
         <button id="review-wrong-btn" class="secondary-btn hidden" onclick="startWrongReview()">
           間違えた問題を復習する
         </button>
-        <button id="next-set-btn" class="primary-btn" onclick="startQuiz()">
+        <button id="next-set-btn" class="primary-btn" onclick="startQuiz(false)">
           次のセットに挑戦する
         </button>
       </div>
@@ -715,16 +715,22 @@
     } catch (e) {}
   }
 
+  let cachedWords = null;
+
   function getWords() {
+    if (cachedWords) return cachedWords;
     const saved = localStorage.getItem(STORAGE_WORDS_KEY);
     if (!saved) {
       localStorage.setItem(STORAGE_WORDS_KEY, JSON.stringify(DEFAULT_WORDS));
-      return DEFAULT_WORDS;
+      cachedWords = [...DEFAULT_WORDS];
+      return cachedWords;
     }
-    return JSON.parse(saved);
+    cachedWords = JSON.parse(saved);
+    return cachedWords;
   }
 
   function saveWords(list) {
+    cachedWords = list;
     localStorage.setItem(STORAGE_WORDS_KEY, JSON.stringify(list));
     updateStats();
   }
@@ -824,6 +830,7 @@
       btn.classList.toggle("active", parseInt(btn.dataset.qcount, 10) === cnt);
     });
     updateStats();
+    currentQueue = [];
   }
 
   function updateStats() {
@@ -851,6 +858,7 @@
       btn.classList.toggle("active", btn.dataset.lvl === lvl);
     });
     updateStats();
+    currentQueue = [];
   }
 
   function switchTab(tabName) {
@@ -860,7 +868,10 @@
       document.getElementById(`tab-${name}`).classList.toggle("active", name === tabName);
       document.getElementById(`view-${name}`).classList.toggle("hidden", name !== tabName);
     });
-    if (tabName === "quiz") startQuiz();
+    if (tabName === "quiz") {
+      updateStats();
+      if (currentQueue.length === 0) startQuiz(true);
+    }
     if (tabName === "list") renderWordTable(true);
   }
 
@@ -1426,6 +1437,7 @@
   function resetAllData() {
     if (!confirm("初期データに戻しますか？（手動で追加した単語は消去されます）")) return;
     localStorage.removeItem(STORAGE_WORDS_KEY);
+    cachedWords = null;
     Object.values(STORAGE_DONE_KEYS).forEach(k => localStorage.removeItem(k));
     updateStats();
     renderWordTable(true);
