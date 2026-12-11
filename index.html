@@ -137,9 +137,9 @@
       scroll-margin-top: 10px;
     }
     .status-bar { display: contents; }
-    .mode-badge { order: 1; background: #dbeafe; color: var(--primary); font-weight: 700; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; }
+    .mode-badge { order: 1; background: #dbeafe; color: var(--primary); font-weight: 700; padding: 3px 8px; border-radius: 999px; font-size: 0.76rem; white-space: nowrap; }
     .mode-badge.review { background: var(--wrong-bg); color: var(--wrong-border); }
-    .progress-stats { order: 2; font-size: 0.82rem; font-weight: 700; color: var(--sub-text); margin-left: auto; }
+    .progress-stats { order: 2; font-size: 0.78rem; font-weight: 700; color: var(--sub-text); margin-left: auto; white-space: nowrap; }
     .question-header { order: 3; width: 100%; display: flex; align-items: center; gap: 6px; margin-top: 2px; }
 
     @media (min-width: 600px), (orientation: landscape) {
@@ -904,6 +904,7 @@
     currentIndex = 0;
     setModeBadge(false);
     document.getElementById("quiz-box").classList.remove("hidden");
+    document.getElementById("question-header").classList.remove("hidden");
     document.getElementById("complete-box").classList.add("hidden");
     renderQuestion();
   }
@@ -1155,12 +1156,14 @@
     currentIndex = 0;
     setModeBadge(true);
     document.getElementById("quiz-box").classList.remove("hidden");
+    document.getElementById("question-header").classList.add("hidden");
     document.getElementById("complete-box").classList.add("hidden");
     renderQuestion();
   }
 
   function showCompleteScreen(title, desc, hasNext, wrongItems = []) {
     document.getElementById("quiz-box").classList.add("hidden");
+    document.getElementById("question-header").classList.add("hidden");
     document.getElementById("complete-box").classList.remove("hidden");
     document.getElementById("complete-title").textContent = title;
     document.getElementById("complete-desc").textContent = desc;
