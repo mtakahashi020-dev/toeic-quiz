@@ -906,6 +906,7 @@
     document.getElementById("question-header").classList.remove("hidden");
     document.getElementById("complete-box").classList.add("hidden");
     renderQuestion(isInitialLoad);
+    resetScrollIfLocked();
   }
 
   function setModeBadge(isReview) {
@@ -1172,6 +1173,7 @@
     document.getElementById("question-header").classList.remove("hidden");
     document.getElementById("complete-box").classList.add("hidden");
     renderQuestion();
+    resetScrollIfLocked();
   }
 
   function showCompleteScreen(title, desc, hasNext, wrongItems = []) {
