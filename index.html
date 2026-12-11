@@ -1020,6 +1020,9 @@
       }
     });
 
+    const isCorrect = (selectedVal === correctVal);
+    playTone(isCorrect);
+
     const speechDelay = soundEffects ? 220 : 0;
 
     if (paceMode === "slow" && autoSpeak) {
@@ -1033,8 +1036,6 @@
     if (currentStudyMode === "fill4") {
       document.getElementById("blank-target").textContent = q.ans;
       document.getElementById("fill4-speak-btn").classList.remove("hidden");
-    }) {
-      if (autoSpeak) speakAnswerWord(speechDelay);
     }
 
     const feedbackArea = document.getElementById("feedback-area");
