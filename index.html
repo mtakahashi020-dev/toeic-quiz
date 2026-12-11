@@ -877,6 +877,7 @@
     });
     if (tabName === "quiz") startQuiz();
     if (tabName === "list") renderWordTable(true);
+    resetScrollIfLocked();
   }
 
   function startQuiz(isInitialLoad = true) {
@@ -1464,6 +1465,21 @@
       e.preventDefault();
     }
   }, { passive: false });
+
+  function resetScrollIfLocked() {
+    if (window.innerWidth < 600 || window.innerHeight < 550) return;
+    const isQuiz = !document.getElementById("view-quiz").classList.contains("hidden");
+    const isComplete = !document.getElementById("complete-box").classList.contains("hidden");
+    const isReset = !document.getElementById("view-reset").classList.contains("hidden");
+    if ((isQuiz && !isComplete) || isReset) {
+      window.scrollTo(0, 0);
+    }
+  }
+
+  window.addEventListener("resize", resetScrollIfLocked);
+  window.addEventListener("orientationchange", () => {
+    setTimeout(resetScrollIfLocked, 100);
+  });
 
   document.addEventListener("keydown", (e) => {
     const tag = document.activeElement.tagName.toLowerCase();
