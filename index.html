@@ -864,7 +864,7 @@
     if (tabName === "list") renderWordTable(true);
   }
 
-  function startQuiz() {
+  function startQuiz(isInitialLoad = true) {
     if (fastTimer) { clearTimeout(fastTimer); fastTimer = null; }
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     updateStats();
@@ -889,7 +889,7 @@
     document.getElementById("quiz-box").classList.remove("hidden");
     document.getElementById("question-header").classList.remove("hidden");
     document.getElementById("complete-box").classList.add("hidden");
-    renderQuestion();
+    renderQuestion(isInitialLoad);
   }
 
   function setModeBadge(isReview) {
@@ -906,7 +906,7 @@
     }
   }
 
-  function renderQuestion() {
+  function renderQuestion(isInitialLoad = false) {
     if (fastTimer) { clearTimeout(fastTimer); fastTimer = null; }
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     if (document.activeElement && document.activeElement.blur) {
@@ -951,7 +951,8 @@
       document.getElementById("single-speak-btn").classList.toggle("hidden", !isEnPrompt);
       document.getElementById("single-flash-answer-box").classList.add("hidden");
 
-      if (isEnPrompt && questionAutoSpeak) {
+      // カテゴリー切替直後・タブ復帰直後の1問目では自動読み上げを行わない
+      if (!isInitialLoad && isEnPrompt && questionAutoSpeak) {
         speakAnswerWord();
       }
 
@@ -968,6 +969,7 @@
 
     scrollStatusBarTop();
   }
+
   function renderFourChoices(q, allWords, field) {
     const targetVal = q[field];
 
@@ -1023,12 +1025,17 @@
 
     const speechDelay = soundEffects ? 220 : 0;
 
+    if (paceMode === "slow" && autoSpeak) {
+      if (currentStudyMode === "fill4") {
+        speakFullSentence(speechDelay);
+      } else if (currentStudyMode === "jp2word") {
+        speakAnswerWord(speechDelay);
+      }
+    }
+
     if (currentStudyMode === "fill4") {
       document.getElementById("blank-target").textContent = q.ans;
       document.getElementById("fill4-speak-btn").classList.remove("hidden");
-      if (autoSpeak) speakFullSentence(speechDelay);
-    } else if (currentStudyMode === "jp2word") {
-      if (autoSpeak) speakAnswerWord(speechDelay);
     }
 
     const feedbackArea = document.getElementById("feedback-area");
