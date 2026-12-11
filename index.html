@@ -261,7 +261,9 @@
     .load-more-btn { width: 100%; margin-top: 12px; padding: 12px; border: 1px solid var(--primary); border-radius: 10px; background: #eff6ff; color: var(--primary); font-size: 0.92rem; font-weight: 700; cursor: pointer; }
     @media (min-width: 600px) and (min-height: 550px) {
       html:has(#view-quiz:not(.hidden)):has(#complete-box.hidden),
-      html:has(#view-quiz:not(.hidden)):has(#complete-box.hidden) body {
+      html:has(#view-quiz:not(.hidden)):has(#complete-box.hidden) body,
+      html:has(#view-reset:not(.hidden)),
+      html:has(#view-reset:not(.hidden)) body {
         overflow: hidden !important;
         height: 100dvh !important;
         max-height: 100dvh !important;
@@ -1457,7 +1459,8 @@
     if (window.innerWidth < 600 || window.innerHeight < 550) return;
     const isQuiz = !document.getElementById("view-quiz").classList.contains("hidden");
     const isComplete = !document.getElementById("complete-box").classList.contains("hidden");
-    if (isQuiz && !isComplete) {
+    const isReset = !document.getElementById("view-reset").classList.contains("hidden");
+    if ((isQuiz && !isComplete) || isReset) {
       e.preventDefault();
     }
   }, { passive: false });
