@@ -1020,16 +1020,20 @@
       }
     });
 
-    const isCorrect = (selectedVal === correctVal);
-    playTone(isCorrect);
-
     const speechDelay = soundEffects ? 220 : 0;
+
+    if (paceMode === "slow" && autoSpeak) {
+      if (currentStudyMode === "fill4") {
+        speakFullSentence(speechDelay);
+      } else if (currentStudyMode === "jp2word") {
+        speakAnswerWord(speechDelay);
+      }
+    }
 
     if (currentStudyMode === "fill4") {
       document.getElementById("blank-target").textContent = q.ans;
       document.getElementById("fill4-speak-btn").classList.remove("hidden");
-      if (autoSpeak) speakFullSentence(speechDelay);
-    } else if (currentStudyMode === "jp2word") {
+    }) {
       if (autoSpeak) speakAnswerWord(speechDelay);
     }
 
