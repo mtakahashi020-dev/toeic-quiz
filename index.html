@@ -259,15 +259,16 @@
     .mode-chip { font-size: 0.7rem; font-weight: 700; padding: 2px 6px; border-radius: 999px; background: #f1f5f9; color: #94a3b8; border: 1px solid #e2e8f0; }
     .mode-chip.done { background: var(--correct-bg); color: var(--correct-text); border-color: #86efac; }
     .load-more-btn { width: 100%; margin-top: 12px; padding: 12px; border: 1px solid var(--primary); border-radius: 10px; background: #eff6ff; color: var(--primary); font-size: 0.92rem; font-weight: 700; cursor: pointer; }
-    @media (min-width: 600px) and (min-height: 700px) {
-      html:has(#view-quiz:not(.hidden):has(#complete-box.hidden)),
-      html:has(#view-quiz:not(.hidden):has(#complete-box.hidden)) body {
-        overflow: hidden;
-        height: 100dvh;
-        overscroll-behavior: none;
-        touch-action: manipulation;
+    @media (min-width: 600px) and (min-height: 550px) {
+      html:has(#view-quiz:not(.hidden)):has(#complete-box.hidden),
+      html:has(#view-quiz:not(.hidden)):has(#complete-box.hidden) body {
+        overflow: hidden !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        overscroll-behavior: none !important;
       }
     }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -1451,6 +1452,15 @@
     renderWordTable(true);
     alert("初期データに戻しました。");
   }
+
+  document.addEventListener("touchmove", (e) => {
+    if (window.innerWidth < 600 || window.innerHeight < 550) return;
+    const isQuiz = !document.getElementById("view-quiz").classList.contains("hidden");
+    const isComplete = !document.getElementById("complete-box").classList.contains("hidden");
+    if (isQuiz && !isComplete) {
+      e.preventDefault();
+    }
+  }, { passive: false });
 
   document.addEventListener("keydown", (e) => {
     const tag = document.activeElement.tagName.toLowerCase();
