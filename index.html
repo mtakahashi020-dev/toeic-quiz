@@ -377,7 +377,7 @@
         <button id="review-wrong-btn" class="secondary-btn hidden" onclick="startWrongReview()">
           間違えた問題を復習する
         </button>
-        <button id="next-set-btn" class="primary-btn" onclick="startQuiz(false)">
+        <button id="next-set-btn" class="primary-btn" onclick="startQuiz()">
           次のセットに挑戦する
         </button>
       </div>
@@ -715,22 +715,16 @@
     } catch (e) {}
   }
 
-  let cachedWords = null;
-
   function getWords() {
-    if (cachedWords) return cachedWords;
     const saved = localStorage.getItem(STORAGE_WORDS_KEY);
     if (!saved) {
       localStorage.setItem(STORAGE_WORDS_KEY, JSON.stringify(DEFAULT_WORDS));
-      cachedWords = [...DEFAULT_WORDS];
-      return cachedWords;
+      return DEFAULT_WORDS;
     }
-    cachedWords = JSON.parse(saved);
-    return cachedWords;
+    return JSON.parse(saved);
   }
 
   function saveWords(list) {
-    cachedWords = list;
     localStorage.setItem(STORAGE_WORDS_KEY, JSON.stringify(list));
     updateStats();
   }
@@ -830,7 +824,6 @@
       btn.classList.toggle("active", parseInt(btn.dataset.qcount, 10) === cnt);
     });
     updateStats();
-    currentQueue = [];
   }
 
   function updateStats() {
@@ -858,7 +851,6 @@
       btn.classList.toggle("active", btn.dataset.lvl === lvl);
     });
     updateStats();
-    currentQueue = [];
   }
 
   function switchTab(tabName) {
@@ -868,14 +860,11 @@
       document.getElementById(`tab-${name}`).classList.toggle("active", name === tabName);
       document.getElementById(`view-${name}`).classList.toggle("hidden", name !== tabName);
     });
-    if (tabName === "quiz") {
-      updateStats();
-      if (currentQueue.length === 0) startQuiz(true);
-    }
+    if (tabName === "quiz") startQuiz();
     if (tabName === "list") renderWordTable(true);
   }
 
-  function startQuiz(isInitialLoad = true) {
+  function startQuiz() {
     if (fastTimer) { clearTimeout(fastTimer); fastTimer = null; }
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     updateStats();
@@ -900,7 +889,7 @@
     document.getElementById("quiz-box").classList.remove("hidden");
     document.getElementById("question-header").classList.remove("hidden");
     document.getElementById("complete-box").classList.add("hidden");
-    renderQuestion(isInitialLoad);
+    renderQuestion();
   }
 
   function setModeBadge(isReview) {
@@ -917,7 +906,7 @@
     }
   }
 
-  function renderQuestion(isInitialLoad = false) {
+  function renderQuestion() {
     if (fastTimer) { clearTimeout(fastTimer); fastTimer = null; }
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     if (document.activeElement && document.activeElement.blur) {
@@ -962,8 +951,7 @@
       document.getElementById("single-speak-btn").classList.toggle("hidden", !isEnPrompt);
       document.getElementById("single-flash-answer-box").classList.add("hidden");
 
-      // カテゴリー切替直後・タブ復帰直後の1問目では自動読み上げを行わない
-      if (!isInitialLoad && isEnPrompt && questionAutoSpeak) {
+      if (isEnPrompt && questionAutoSpeak) {
         speakAnswerWord();
       }
 
@@ -980,7 +968,6 @@
 
     scrollStatusBarTop();
   }
-
   function renderFourChoices(q, allWords, field) {
     const targetVal = q[field];
 
@@ -1036,17 +1023,12 @@
 
     const speechDelay = soundEffects ? 220 : 0;
 
-    if (paceMode === "slow" && autoSpeak) {
-      if (currentStudyMode === "fill4") {
-        speakFullSentence(speechDelay);
-      } else if (currentStudyMode === "jp2word") {
-        speakAnswerWord(speechDelay);
-      }
-    }
-
     if (currentStudyMode === "fill4") {
       document.getElementById("blank-target").textContent = q.ans;
       document.getElementById("fill4-speak-btn").classList.remove("hidden");
+      if (autoSpeak) speakFullSentence(speechDelay);
+    } else if (currentStudyMode === "jp2word") {
+      if (autoSpeak) speakAnswerWord(speechDelay);
     }
 
     const feedbackArea = document.getElementById("feedback-area");
@@ -1437,7 +1419,6 @@
   function resetAllData() {
     if (!confirm("初期データに戻しますか？（手動で追加した単語は消去されます）")) return;
     localStorage.removeItem(STORAGE_WORDS_KEY);
-    cachedWords = null;
     Object.values(STORAGE_DONE_KEYS).forEach(k => localStorage.removeItem(k));
     updateStats();
     renderWordTable(true);
